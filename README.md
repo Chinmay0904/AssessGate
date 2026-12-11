@@ -7,6 +7,7 @@ A Java web application for online engineering exams, with automatic grading on t
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2B-336791)
 ![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3-005F0F)
 ![Spring Security](https://img.shields.io/badge/Spring%20Security-6-6DB33F)
+[![GitHub](https://img.shields.io/badge/GitHub-Chinmay0904%2FAssessGate-181717?logo=github)](https://github.com/Chinmay0904/AssessGate)
 
 ## What is AssessGate?
 
@@ -72,6 +73,8 @@ Demo data loads in the `dev` profile (the default). All demo passwords are hashe
 | Student | Demo Student | `student.demo@assessgate.edu` | `Student@123` |
 
 The login page has a **Quick demo access** panel. Click a pill to fill the form.
+
+The source code is at <https://github.com/Chinmay0904/AssessGate>.
 
 ## How to run locally
 

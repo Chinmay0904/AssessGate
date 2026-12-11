@@ -1222,6 +1222,26 @@ input.is-invalid, textarea.is-invalid, select.is-invalid { border-color: var(--d
     box-shadow: 0 26px 60px -40px rgba(30, 58, 138, .55);
 }
 
+/* GitHub link under the hero actions. */
+.hero-repo {
+    margin: 18px 0 0;
+    text-align: center;
+}
+.hero-repo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 4px;
+    color: #475569;
+    font-size: .85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.hero-repo-link:hover,
+.hero-repo-link:focus-visible { color: var(--accent); text-decoration: underline; }
+.hero-repo-link i { font-size: 1rem; }
+
+
 /* One elevated statistics bar instead of four floating cards. */
 .stats-strip {
     display: grid;
