@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Available examinations')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>Available examinations</h1>
+            <p>Published assessments you can attempt, with your remaining attempts.</p>
+        </div>
+        <a class="btn btn-outline" th:href="@{/student/dashboard}">Back to dashboard</a>
+    </div>
+
+    <div class="grid-3" th:if="${!exams.isEmpty()}">
+        <article class="exam-card" th:each="exam : ${exams}">
+            <div class="row-between">
+                <span class="badge" th:classappend="${exam.activeAttemptId != null ? 'badge-live' : 'badge-published'}"
+                      th:text="${exam.activeAttemptId != null ? 'In progress' : 'Published'}">Published</span>
+                <span class="small muted" th:text="${exam.attemptsRemaining()} + ' of ' + ${exam.maxAttempts} + ' attempts left'">1 of 1 left</span>
+            </div>
+            <h3 th:text="${exam.title}">Title</h3>
+            <p class="desc" th:text="${exam.description}">Description</p>
+            <div class="exam-meta">
+                <span><i class="bi bi-person-video3"></i> <span th:text="${exam.teacherName}">Teacher</span></span>
+                <span><i class="bi bi-clock"></i> <span th:text="${exam.durationMinutes}">0</span> min</span>
+                <span><i class="bi bi-list-ol"></i> <span th:text="${exam.questionCount}">0</span> questions</span>
+                <span><i class="bi bi-award"></i> <span th:text="${#numbers.formatDecimal(exam.totalMarks, 1, 1)}">0</span> marks</span>
+            </div>
+            <div class="actions">
+                <a class="btn btn-sm btn-primary" th:if="${exam.activeAttemptId != null}"
+                   th:href="@{/student/attempts/{id}(id=${exam.activeAttemptId})}">
+                    <i class="bi bi-play-fill"></i> Resume attempt
+                </a>
+                <a class="btn btn-sm btn-primary" th:if="${exam.activeAttemptId == null and exam.attemptsRemaining() > 0}"
+                   th:href="@{/student/exams/{id}/instructions(id=${exam.id})}">
+                    Start examination
+                </a>
+                <span class="badge badge-draft" th:if="${exam.activeAttemptId == null and exam.attemptsRemaining() == 0}">
+                    No attempts left
+                </span>
+            </div>
+        </article>
+    </div>
+
+    <section class="card" th:if="${exams.isEmpty()}">
+        <div class="empty-state">
+            <div class="icon"><i class="bi bi-journal-x"></i></div>
+            <h3>No examinations available</h3>
+            <p>Your teachers have not published any assessment yet, or you have used all attempts.</p>
+            <a class="btn btn-primary" th:href="@{/student/dashboard}">Back to dashboard</a>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

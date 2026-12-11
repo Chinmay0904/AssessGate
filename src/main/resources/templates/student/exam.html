@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Examination in progress')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div id="examConfig"
+     th:attr="data-attempt=${view.attempt.id},
+              data-expires=${expiresAtMillis},
+              data-server-now=${serverNowMillis},
+              data-total-questions=${view.questions.size()},
+              data-save-url=@{/student/attempts/{id}/answers(id=${view.attempt.id})},
+              data-csrf=${_csrf.token},
+              data-csrf-header=${_csrf.headerName},
+              data-result-url=@{/student/attempts/{id}/result(id=${view.attempt.id})}"></div>
+
+<div class="exam-shell">
+    <div class="exam-bar">
+        <div>
+            <h1 th:text="${view.quiz.title}">Examination</h1>
+            <div class="meta">
+                Attempt <span th:text="${view.attempt.attemptNumber}">1</span> ·
+                <span th:text="${view.questions.size()}">0</span> questions ·
+                <span th:text="${#numbers.formatDecimal(view.totalMarks, 1, 1)}">0</span> marks
+            </div>
+        </div>
+        <div class="row">
+            <span class="save-state" id="saveState" role="status" aria-live="polite"></span>
+            <div class="timer" id="timer" role="timer" aria-live="off">
+                <i class="bi bi-stopwatch"></i>
+                <span id="timerValue">--:--</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="exam-grid">
+        <div>
+            <div class="question-card" th:each="question, iter : ${view.questions}"
+                 th:attr="data-question-block=${question.id},data-index=${iter.index}"
+                 th:hidden="${!iter.first}">
+                <div class="question-meta">
+                    <span class="badge badge-live"
+                          th:text="'Question ' + ${iter.count} + ' of ' + ${view.questions.size()}">Question 1</span>
+                    <span th:text="${#numbers.formatDecimal(question.points, 1, 1)} + ' marks'">2 marks</span>
+                </div>
+                <p class="question-text" th:text="${question.text}">Question text</p>
+
+                <div class="options" role="radiogroup" th:attr="aria-label='Answer options for question ' + ${iter.count}">
+                    <label class="option" th:each="option : ${question.options}"
+                           th:classappend="${view.savedAnswers.get(question.id) != null and view.savedAnswers.get(question.id) == option.id} ? 'selected'">
+                        <input type="radio"
+                               th:name="'q' + ${question.id}"
+                               th:value="${option.id}"
+                               th:checked="${view.savedAnswers.get(question.id) != null and view.savedAnswers.get(question.id) == option.id}"
+                               th:attr="data-question-id=${question.id},data-option-id=${option.id}">
+                        <span class="letter" th:text="${option.letter()}">A</span>
+                        <span class="text" th:text="${option.text}">Option text</span>
+                    </label>
+                </div>
+
+                <div class="exam-footer">
+                    <button type="button" class="btn btn-outline" data-nav="prev">
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                    <span class="small muted">
+                        Question <span th:text="${iter.count}">1</span> of
+                        <span th:text="${view.questions.size()}">1</span>
+                    </span>
+                    <button type="button" class="btn btn-primary" data-nav="next">
+                        Next <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <section class="card" th:if="${view.questions.isEmpty()}">
+                <div class="empty-state">
+                    <div class="icon"><i class="bi bi-exclamation-triangle"></i></div>
+                    <h3>This examination has no questions</h3>
+                    <p>Please contact your teacher.</p>
+                </div>
+            </section>
+        </div>
+
+        <aside class="palette">
+            <div class="card">
+                <div class="card-head" style="margin-bottom:12px">
+                    <h3 style="margin:0">Questions</h3>
+                    <span class="small muted"><span id="answeredCount"
+                          th:text="${view.answeredCount}">0</span>/<span th:text="${view.questions.size()}">0</span></span>
+                </div>
+                <div class="palette-grid" id="palette">
+                    <button type="button" class="palette-btn" th:each="question, iter : ${view.questions}"
+                            th:attr="data-goto=${iter.index},aria-label='Go to question ' + ${iter.count}"
+                            th:text="${iter.count}"
+                            th:classappend="${view.savedAnswers.containsKey(question.id)} ? 'answered'">1</button>
+                </div>
+                <div class="legend">
+                    <span><i class="dot answered"></i> Answered</span>
+                    <span><i class="dot"></i> Unanswered</span>
+                </div>
+                <div class="divider"></div>
+                <button type="button" class="btn btn-primary btn-block" id="openSubmit">
+                    <i class="bi bi-check2-circle"></i> Submit examination
+                </button>
+                <p class="small muted mt-2 mb-0">
+                    Answers save automatically. Submission is final.
+                </p>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- submission confirmation -->
+<div class="modal-backdrop" id="submitModal" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
+    <div class="modal">
+        <h2 id="submitTitle">Submit this examination?</h2>
+        <p>Once submitted, the examination is graded immediately and your answers can no longer be changed.</p>
+        <div class="modal-summary">
+            <div><strong id="modalAnswered" th:text="${view.answeredCount}">0</strong><span>Answered</span></div>
+            <div><strong id="modalUnanswered" th:text="${view.questions.size() - view.answeredCount}">0</strong><span>Unanswered</span></div>
+        </div>
+        <p class="small muted mb-0" id="modalWarning" hidden>
+            You still have unanswered questions. They will score zero marks.
+        </p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="cancelSubmit">Keep working</button>
+            <button type="button" class="btn btn-primary" id="confirmSubmit">Submit &amp; grade</button>
+        </div>
+    </div>
+</div>
+
+<form id="submitForm" th:action="@{/student/attempts/{id}/submit(id=${view.attempt.id})}" method="post" hidden>
+    <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+</form>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/exam.js}"></script>
+</body>
+</html>

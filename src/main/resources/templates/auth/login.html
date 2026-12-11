@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="auth-shell">
+    <div class="auth-card">
+        <div class="brand">
+            <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+            <span>AssessGate</span>
+        </div>
+        <h1>Welcome back</h1>
+        <p class="subtitle">Sign in to reach your examinations and results.</p>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="alert alert-success" th:if="${param.registered}">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>Your account is ready. Sign in with your new credentials.</span>
+        </div>
+        <div class="alert alert-success" th:if="${param.logout}">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>You have signed out safely.</span>
+        </div>
+        <div class="alert alert-danger" th:if="${param.error}" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>Incorrect email or password. Please try again.</span>
+        </div>
+        <div class="alert alert-warn" th:if="${param.expired}">
+            <i class="bi bi-hourglass-split"></i>
+            <span>Your session expired. Please sign in again.</span>
+        </div>
+
+        <form th:action="@{/login}" method="post" data-single-submit>
+            <div class="field">
+                <label for="email">Email address</label>
+                <input type="email" id="email" name="email" required autocomplete="email"
+                       placeholder="you@university.edu" autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password"
+                       placeholder="Your password">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+                <i class="bi bi-box-arrow-in-right"></i> Sign in
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            New student? <a th:href="@{/register}">Create an account</a>
+        </p>
+        <p class="auth-footer small mb-0">
+            New teacher? <a th:href="@{/register/teacher}">Create a teacher account</a>
+        </p>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

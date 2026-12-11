@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' · AssessGate'">AssessGate</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231E3A8A'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Arial' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<div th:fragment="navbar">
+    <header class="topbar">
+        <div class="container">
+            <button type="button" class="sidebar-mobile-toggle" data-sidebar-drawer
+                    aria-label="Open navigation" aria-controls="app-sidebar" aria-expanded="false">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <a class="brand" th:href="@{/}">
+                <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+                <span class="brand-text">
+                    <span class="brand-name">AssessGate</span>
+                    <span class="brand-sub">Role-Based Assessment &amp; Auto-Grading</span>
+                </span>
+            </a>
+
+            <nav class="nav-links nav-public" sec:authorize="!isAuthenticated()" aria-label="Public navigation">
+                <a th:href="@{/login}">Sign in</a>
+                <a class="btn btn-sm btn-primary" th:href="@{/register}">Create account</a>
+            </nav>
+
+            <a class="nav-user" sec:authorize="isAuthenticated()"
+               th:href="${#authentication.principal.role().name() == 'TEACHER'} ? @{/teacher/admin} : @{/student/profile}"
+               th:title="${#authentication.principal.role().name() == 'TEACHER'} ? 'Account and access' : 'Your profile'">
+                <span class="avatar" th:text="${#strings.substring(#authentication.principal.fullName, 0, 1)}">A</span>
+                <span>
+                    <span class="name" th:text="${#authentication.principal.fullName}">User</span>
+                    <span class="role" th:text="${#authentication.principal.role().label()}">Role</span>
+                </span>
+            </a>
+        </div>
+    </header>
+
+    <aside class="app-sidebar" id="app-sidebar" sec:authorize="isAuthenticated()" aria-label="Workspace navigation">
+        <div class="sidebar-head">
+            <span class="sidebar-workspace"
+                  th:text="${#authentication.principal.role().label() + ' workspace'}">Workspace</span>
+            <button type="button" class="sidebar-toggle" data-sidebar-toggle
+                    aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
+                <i class="bi bi-layout-sidebar-inset"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a class="sidebar-link" sec:authorize="hasRole('TEACHER')" th:href="@{/teacher/dashboard}" title="Dashboard">
+                <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+            </a>
+            <a class="sidebar-link" sec:authorize="hasRole('TEACHER')" th:href="@{/teacher/quizzes}"
+               title="Examinations">
+                <i class="bi bi-journal-text"></i><span>Examinations</span>
+            </a>
+            <a class="sidebar-link" sec:authorize="hasRole('TEACHER')" th:href="@{/teacher/published}"
+               title="Published">
+                <i class="bi bi-broadcast"></i><span>Published</span>
+            </a>
+            <a class="sidebar-link" sec:authorize="hasRole('TEACHER')" th:href="@{/teacher/admin}" title="Admin">
+                <i class="bi bi-shield-lock"></i><span>Admin</span>
+            </a>
+
+            <a class="sidebar-link" sec:authorize="hasRole('STUDENT')" th:href="@{/student/dashboard}"
+               title="Dashboard">
+                <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+            </a>
+            <a class="sidebar-link" sec:authorize="hasRole('STUDENT')" th:href="@{/student/exams}"
+               title="Examinations">
+                <i class="bi bi-journal-check"></i><span>Examinations</span>
+            </a>
+            <a class="sidebar-link" sec:authorize="hasRole('STUDENT')" th:href="@{/student/profile}"
+               title="Profile">
+                <i class="bi bi-person-gear"></i><span>Profile</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-foot">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" title="Sign out">
+                    <i class="bi bi-box-arrow-right"></i><span>Sign out</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
+</div>
+
+<div th:fragment="alerts">
+    <div class="alert alert-success" th:if="${message}" role="status">
+        <i class="bi bi-check-circle-fill"></i>
+        <span th:text="${message}">Saved.</span>
+    </div>
+    <div class="alert alert-danger" th:if="${error}" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span th:text="${error}">Something went wrong.</span>
+    </div>
+</div>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container">
+        <span><strong>AssessGate</strong> — Role-Based Assessment &amp; Auto-Grading Engine</span>
+        <span class="small">Built with Spring Boot, JDBC and PostgreSQL</span>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Preview')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1 th:text="${quiz.title}">Examination preview</h1>
+            <p>
+                <span class="badge"
+                      th:classappend="${quiz.status.name() == 'PUBLISHED' ? 'badge-published' : (quiz.status.name() == 'DRAFT' ? 'badge-draft' : 'badge-archived')}"
+                      th:text="${#strings.capitalize(#strings.toLowerCase(quiz.status))}">Draft</span>
+                <span class="small muted" style="margin-left:8px">Teacher preview — the answer key is visible here only.</span>
+            </p>
+        </div>
+        <div class="row">
+            <a class="btn btn-outline" th:href="@{/teacher/quizzes/{id}/questions(id=${quiz.id})}">
+                <i class="bi bi-list-check"></i> Manage questions
+            </a>
+            <form class="inline-form" th:if="${quiz.status.name() == 'DRAFT'}"
+                  th:action="@{/teacher/quizzes/{id}/publish(id=${quiz.id})}" method="post"
+                  data-confirm="Publish this examination? Students will be able to attempt it.">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-send-check"></i> Publish
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="alert alert-warn" th:if="${quiz.status.name() == 'DRAFT' and !publishProblems.isEmpty()}">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>
+            <strong>Fix these before publishing:</strong>
+            <ul>
+                <li th:each="problem : ${publishProblems}" th:text="${problem}">Problem</li>
+            </ul>
+        </div>
+    </div>
+
+    <section class="card" style="margin-bottom:22px">
+        <div class="meta-grid">
+            <div class="meta-box"><span>Questions</span><strong th:text="${questions.size()}">0</strong></div>
+            <div class="meta-box"><span>Total marks</span>
+                <strong th:text="${#numbers.formatDecimal(totalMarks, 1, 1)}">0</strong></div>
+            <div class="meta-box"><span>Duration</span>
+                <strong th:text="${quiz.durationMinutes} + ' min'">0</strong></div>
+            <div class="meta-box"><span>Attempts allowed</span>
+                <strong th:text="${quiz.maxAttempts}">1</strong></div>
+        </div>
+        <p class="mt-3 muted" th:if="${quiz.description != null and !quiz.description.isEmpty()}"
+           th:text="${quiz.description}">Description</p>
+    </section>
+
+    <section class="stack">
+        <article class="card" th:each="question : ${questions}">
+            <div class="question-meta">
+                <span class="badge badge-live" th:text="'Question ' + ${question.position}">Question 1</span>
+                <span th:text="${#numbers.formatDecimal(question.points, 1, 1)} + ' marks'">2 marks</span>
+            </div>
+            <p class="question-text" th:text="${question.questionText}">Question text</p>
+            <ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">
+                <li th:each="option : ${question.options}"
+                    style="display:flex;gap:10px;align-items:center;padding:11px 14px;border:1px solid var(--border);border-radius:8px"
+                    th:styleappend="${option.correct} ? 'border-color:#BBF7D0;background:var(--success-soft)'">
+                    <span class="mono small muted" th:text="${option.letter()}">A</span>
+                    <span th:text="${option.optionText}">Option</span>
+                    <span class="badge badge-success" style="margin-left:auto" th:if="${option.correct}">
+                        Correct answer
+                    </span>
+                </li>
+            </ul>
+        </article>
+    </section>
+
+    <section class="card" th:if="${questions.isEmpty()}">
+        <div class="empty-state">
+            <div class="icon"><i class="bi bi-list-check"></i></div>
+            <h3>Nothing to preview</h3>
+            <p>Add questions first, then come back to review the examination.</p>
+            <a class="btn btn-primary" th:href="@{/teacher/quizzes/{id}/questions(id=${quiz.id})}">Add questions</a>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

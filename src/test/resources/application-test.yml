@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${TEST_DB_HOST:localhost}:${TEST_DB_PORT:5433}/${TEST_DB_NAME:assessify_test}
+    username: ${TEST_DB_USERNAME:assessify_user}
+    password: ${TEST_DB_PASSWORD:secret}
+    hikari:
+      maximum-pool-size: 6
+  flyway:
+    enabled: true
+    clean-disabled: false
+  thymeleaf:
+    cache: false
+
+assessify:
+  grading:
+    pass-percentage: 40
+  scheduling:
+    expiry-interval-ms: 3600000
+    initial-delay-ms: 3600000
+
+logging:
+  level:
+    org.flywaydb: WARN
+    com.assessify: WARN

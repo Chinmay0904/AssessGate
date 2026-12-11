@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student result')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1 th:text="${result.quizTitle}">Examination</h1>
+            <p>
+                <span th:text="${result.studentName}">Student</span> ·
+                Attempt <span th:text="${result.attemptNumber}">1</span> ·
+                <span th:text="${result.status.label()}">Submitted</span>
+            </p>
+        </div>
+        <a class="btn btn-outline" th:href="@{/teacher/quizzes/{id}/attempts(id=${result.quizId})}">
+            <i class="bi bi-arrow-left"></i> All attempts
+        </a>
+    </div>
+
+    <section class="score-hero" style="margin-bottom:22px">
+        <div class="score-ring" th:classappend="${result.passed} ? 'pass' : 'fail'">
+            <strong th:text="${#numbers.formatDecimal(result.percentage, 1, 1)} + '%'">0%</strong>
+            <span th:text="${result.passed} ? 'Passed' : 'Not passed'">Passed</span>
+        </div>
+        <div>
+            <div class="score-facts">
+                <div><span>Score</span>
+                    <strong th:text="${#numbers.formatDecimal(result.score, 1, 1)} + ' / ' + ${#numbers.formatDecimal(result.maxScore, 1, 1)}">0 / 0</strong>
+                </div>
+                <div><span>Correct</span><strong th:text="${result.correctCount}">0</strong></div>
+                <div><span>Incorrect</span><strong th:text="${result.incorrectCount}">0</strong></div>
+                <div><span>Unanswered</span><strong th:text="${result.unansweredCount}">0</strong></div>
+                <div><span>Attempt</span><strong th:text="${result.attemptNumber}">1</strong></div>
+            </div>
+            <p class="small muted mt-2">
+                Submitted
+                <span th:text="${result.submittedAt != null ? #temporals.format(result.submittedAt, 'dd MMM yyyy, HH:mm') : '—'}">—</span>
+                · Pass threshold <span th:text="${#numbers.formatDecimal(result.passPercentage, 1, 1)} + '%'">40%</span>
+            </p>
+        </div>
+        <div>
+            <span class="badge" th:classappend="${result.passed} ? 'badge-success' : 'badge-danger'"
+                  th:text="${result.passed} ? 'Pass' : 'Fail'">Pass</span>
+        </div>
+    </section>
+
+    <section class="stack">
+        <article class="review-item" th:each="row : ${result.questions}"
+                 th:classappend="${row.answered ? (row.correct ? 'correct' : 'incorrect') : 'unanswered'}">
+            <div class="review-head">
+                <span class="badge badge-live" th:text="'Q' + ${row.position}">Q1</span>
+                <span class="small muted">
+                    <span th:text="${#numbers.formatDecimal(row.awardedPoints, 1, 1)}">0</span> /
+                    <span th:text="${#numbers.formatDecimal(row.points, 1, 1)}">0</span> marks
+                </span>
+            </div>
+            <p class="review-q" th:text="${row.questionText}">Question</p>
+            <div class="review-answer">
+                <span>Student answer</span>
+                <strong th:text="${row.selectedOptionText}"
+                        th:classappend="${row.correct ? 'text-success' : (row.answered ? 'text-danger' : 'muted')}">—</strong>
+            </div>
+            <div class="review-answer">
+                <span>Correct answer</span>
+                <strong class="text-success" th:text="${row.correctOptionText}">—</strong>
+            </div>
+        </article>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

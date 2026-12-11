@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Teacher dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>Teacher dashboard</h1>
+            <p>Welcome back, <span th:text="${user.fullName}">Teacher</span>. Here is the state of your assessments.</p>
+        </div>
+        <div class="row">
+            <a class="btn btn-outline" th:href="@{/teacher/quizzes}">
+                <i class="bi bi-journals"></i> All examinations
+            </a>
+            <a class="btn btn-primary" th:href="@{/teacher/quizzes/new}">
+                <i class="bi bi-plus-lg"></i> New examination
+            </a>
+        </div>
+    </div>
+
+    <div class="stat-grid" style="margin-bottom:22px">
+        <div class="stat accent">
+            <div class="label"><i class="bi bi-journal-text"></i> Examinations</div>
+            <div class="value" th:text="${dashboard.totalQuizzes}">0</div>
+            <div class="hint">Created by you</div>
+        </div>
+        <div class="stat good">
+            <div class="label"><i class="bi bi-broadcast"></i> Published</div>
+            <div class="value" th:text="${dashboard.published}">0</div>
+            <div class="hint">Open for attempts</div>
+        </div>
+        <div class="stat">
+            <div class="label"><i class="bi bi-pencil-square"></i> Drafts</div>
+            <div class="value" th:text="${dashboard.draft}">0</div>
+            <div class="hint">Still editable</div>
+        </div>
+        <div class="stat warn">
+            <div class="label"><i class="bi bi-archive"></i> Archived</div>
+            <div class="value" th:text="${dashboard.archived}">0</div>
+            <div class="hint">Closed, results kept</div>
+        </div>
+        <div class="stat accent">
+            <div class="label"><i class="bi bi-people"></i> Student attempts</div>
+            <div class="value" th:text="${dashboard.totalAttempts}">0</div>
+            <div class="hint"><span th:text="${dashboard.finalizedAttempts}">0</span> graded</div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <section class="card card-flush">
+            <div class="card-head" style="padding:18px 20px 0;margin-bottom:12px">
+                <h2>Recent examinations</h2>
+                <a class="small" th:href="@{/teacher/quizzes}">View all</a>
+            </div>
+            <div class="table-wrap" th:if="${!dashboard.recentQuizzes.isEmpty()}">
+                <table class="data">
+                    <thead>
+                    <tr>
+                        <th>Examination</th>
+                        <th>Status</th>
+                        <th class="numeric">Questions</th>
+                        <th class="numeric">Marks</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="quiz : ${dashboard.recentQuizzes}">
+                        <td class="title-cell">
+                            <a th:href="@{/teacher/quizzes/{id}/preview(id=${quiz.id})}" th:text="${quiz.title}">Title</a>
+                            <div class="small muted">
+                                <span th:text="${quiz.durationMinutes} + ' min'">20 min</span> ·
+                                <span th:text="${quiz.maxAttempts} + ' attempt(s)'">1 attempt</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${quiz.status == 'PUBLISHED' ? 'badge-published' : (quiz.status == 'DRAFT' ? 'badge-draft' : 'badge-archived')}"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(quiz.status))}">Draft</span>
+                        </td>
+                        <td class="numeric" th:text="${quiz.questionCount}">0</td>
+                        <td class="numeric" th:text="${#numbers.formatDecimal(quiz.totalMarks, 1, 1)}">0.0</td>
+                        <td class="text-right">
+                            <a class="btn btn-sm btn-outline" th:href="@{/teacher/quizzes/{id}/attempts(id=${quiz.id})}">
+                                Results
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" th:if="${dashboard.recentQuizzes.isEmpty()}">
+                <div class="icon"><i class="bi bi-journal-plus"></i></div>
+                <h3>No examinations yet</h3>
+                <p>Create your first examination, add questions, then publish it for your students.</p>
+                <a class="btn btn-primary" th:href="@{/teacher/quizzes/new}">Create an examination</a>
+            </div>
+        </section>
+
+        <section class="card card-flush">
+            <div class="card-head" style="padding:18px 20px 0;margin-bottom:12px">
+                <h2>Recent student activity</h2>
+            </div>
+            <div class="table-wrap" th:if="${!dashboard.recentAttempts.isEmpty()}">
+                <table class="data">
+                    <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Examination</th>
+                        <th>Status</th>
+                        <th class="numeric">Score</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="attempt : ${dashboard.recentAttempts}">
+                        <td class="title-cell" th:text="${attempt.studentName}">Student</td>
+                        <td>
+                            <span th:text="${attempt.quizTitle}">Quiz</span>
+                            <div class="small muted" th:text="'Attempt ' + ${attempt.attemptNumber}">Attempt 1</div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${attempt.status.name() == 'IN_PROGRESS' ? 'badge-live' : (attempt.status.name() == 'SUBMITTED' ? 'badge-published' : 'badge-warn')}"
+                                  th:text="${attempt.status.label()}">Submitted</span>
+                        </td>
+                        <td class="numeric">
+                            <span th:if="${attempt.status.name() != 'IN_PROGRESS'}"
+                                  th:text="${#numbers.formatDecimal(attempt.score, 1, 1) + ' / ' + #numbers.formatDecimal(attempt.maxScore, 1, 1)}">0 / 0</span>
+                            <span th:if="${attempt.status.name() == 'IN_PROGRESS'}" class="muted">—</span>
+                        </td>
+                        <td class="text-right">
+                            <a class="btn btn-sm btn-ghost"
+                               th:if="${attempt.status.name() != 'IN_PROGRESS'}"
+                               th:href="@{/teacher/attempts/{id}(id=${attempt.attemptId})}">View</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" th:if="${dashboard.recentAttempts.isEmpty()}">
+                <div class="icon"><i class="bi bi-inbox"></i></div>
+                <h3>No attempts yet</h3>
+                <p>Once students start your published examinations their activity appears here.</p>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# Build output
+target/
+build/
+out/
+*.class
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.jks
+.secrets/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and temp files
+*.log
+logs/
+*.tmp
+
+# Node tooling (unused by this project, ignored for safety)
+node_modules/
+
+# Tooling and chat attachments
+.freebuff/
+.cloud-attachments/
+.mvn/wrapper/maven-wrapper.jar

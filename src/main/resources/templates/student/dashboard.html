@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>Student dashboard</h1>
+            <p>Welcome back, <span th:text="${user.fullName}">Student</span>. Everything you need for your assessments.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/student/exams}">
+            <i class="bi bi-journal-check"></i> Browse examinations
+        </a>
+    </div>
+
+    <div class="stat-grid" style="margin-bottom:22px">
+        <div class="stat accent">
+            <div class="label"><i class="bi bi-journal-text"></i> Available examinations</div>
+            <div class="value" th:text="${dashboard.available.size()}">0</div>
+            <div class="hint">Published by your teachers</div>
+        </div>
+        <div class="stat warn">
+            <div class="label"><i class="bi bi-hourglass-split"></i> In progress</div>
+            <div class="value" th:text="${dashboard.inProgress.size()}">0</div>
+            <div class="hint">Attempts you can resume</div>
+        </div>
+        <div class="stat good">
+            <div class="label"><i class="bi bi-clipboard-check"></i> Recent results</div>
+            <div class="value" th:text="${dashboard.recentResults.size()}">0</div>
+            <div class="hint">Graded attempts</div>
+        </div>
+    </div>
+
+    <section class="stack" th:if="${!dashboard.inProgress.isEmpty()}" style="margin-bottom:22px">
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h2>Resume an attempt</h2>
+                    <p>The timer keeps running while you are away — return to finish before it expires.</p>
+                </div>
+            </div>
+            <div class="stack" style="gap:12px">
+                <div class="row-between"
+                     style="border:1px solid var(--border);border-radius:10px;padding:14px 16px"
+                     th:each="attempt : ${dashboard.inProgress}">
+                    <div>
+                        <strong th:text="${attempt.quizTitle}">Quiz</strong>
+                        <div class="small muted">
+                            Attempt <span th:text="${attempt.attemptNumber}">1</span> ·
+                            started <span th:text="${#temporals.format(attempt.startedAt, 'dd MMM, HH:mm')}">time</span>
+                        </div>
+                    </div>
+                    <a class="btn btn-primary btn-sm" th:href="@{/student/attempts/{id}(id=${attempt.attemptId})}">
+                        <i class="bi bi-play-fill"></i> Resume attempt
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section style="margin-bottom:22px">
+        <div class="card-head">
+            <div>
+                <h2>Available examinations</h2>
+                <p>Only published assessments are listed.</p>
+            </div>
+            <a class="small" th:href="@{/student/exams}">See all</a>
+        </div>
+        <div class="grid-3" th:if="${!dashboard.available.isEmpty()}">
+            <article class="exam-card" th:each="exam : ${dashboard.available}"
+                     th:if="${exam.attemptable() or exam.activeAttemptId != null}">
+                <div class="row-between">
+                    <span class="badge badge-published">Published</span>
+                    <span class="small muted" th:text="${exam.attemptsRemaining()} + ' attempt(s) left'">1 left</span>
+                </div>
+                <h3 th:text="${exam.title}">Title</h3>
+                <div class="exam-meta">
+                    <span><i class="bi bi-person"></i> <span th:text="${exam.teacherName}">Teacher</span></span>
+                    <span><i class="bi bi-clock"></i> <span th:text="${exam.durationMinutes}">0</span> min</span>
+                    <span><i class="bi bi-list-ol"></i> <span th:text="${exam.questionCount}">0</span> questions</span>
+                </div>
+                <div class="actions">
+                    <a class="btn btn-sm btn-primary" th:if="${exam.activeAttemptId != null}"
+                       th:href="@{/student/attempts/{id}(id=${exam.activeAttemptId})}">Resume</a>
+                    <a class="btn btn-sm btn-primary" th:if="${exam.activeAttemptId == null}"
+                       th:href="@{/student/exams/{id}/instructions(id=${exam.id})}">View details</a>
+                </div>
+            </article>
+        </div>
+        <div class="card" th:if="${dashboard.available.isEmpty()}">
+            <div class="empty-state">
+                <div class="icon"><i class="bi bi-journal-x"></i></div>
+                <h3>No published examinations</h3>
+                <p>When a teacher publishes an assessment it will appear here automatically.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="card card-flush">
+        <div class="card-head" style="padding:18px 20px 0;margin-bottom:12px">
+            <h2>Recent results</h2>
+        </div>
+        <div class="table-wrap" th:if="${!dashboard.recentResults.isEmpty()}">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Examination</th>
+                    <th class="numeric">Attempt</th>
+                    <th>Submitted</th>
+                    <th class="numeric">Score</th>
+                    <th class="numeric">Percentage</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="attempt : ${dashboard.recentResults}">
+                    <td class="title-cell" th:text="${attempt.quizTitle}">Quiz</td>
+                    <td class="numeric" th:text="${attempt.attemptNumber}">1</td>
+                    <td class="nowrap"
+                        th:text="${attempt.submittedAt != null ? #temporals.format(attempt.submittedAt, 'dd MMM yyyy, HH:mm') : '—'}">—</td>
+                    <td class="numeric"
+                        th:text="${#numbers.formatDecimal(attempt.score, 1, 1) + ' / ' + #numbers.formatDecimal(attempt.maxScore, 1, 1)}">0</td>
+                    <td class="numeric"
+                        th:text="${#numbers.formatDecimal(attempt.percentage(), 1, 1)} + '%'">0%</td>
+                    <td class="text-right">
+                        <a class="btn btn-sm btn-outline"
+                           th:href="@{/student/attempts/{id}/result(id=${attempt.attemptId})}">Result</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty-state" th:if="${dashboard.recentResults.isEmpty()}">
+            <div class="icon"><i class="bi bi-clipboard-check"></i></div>
+            <h3>No results yet</h3>
+            <p>Finish an examination to see your automatically graded score here.</p>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Attempts')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1 th:text="${quiz.title}">Examination results</h1>
+            <p>Student attempts, automatically graded scores and pass status.</p>
+        </div>
+        <div class="row">
+            <a class="btn btn-outline" th:href="@{/teacher/quizzes}">All examinations</a>
+            <a class="btn btn-outline" th:href="@{/teacher/quizzes/{id}/preview(id=${quiz.id})}">Preview</a>
+        </div>
+    </div>
+
+    <section class="card card-flush" th:if="${!attempts.items.isEmpty()}">
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Student</th>
+                    <th class="numeric">Attempt</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th class="numeric">Score</th>
+                    <th class="numeric">Percentage</th>
+                    <th>Result</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="attempt : ${attempts.items}">
+                    <td class="title-cell">
+                        <span th:text="${attempt.studentName}">Student</span>
+                        <div class="small muted" th:text="${attempt.studentEmail}">email</div>
+                    </td>
+                    <td class="numeric" th:text="${attempt.attemptNumber}">1</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${attempt.status.name() == 'IN_PROGRESS' ? 'badge-live' : (attempt.status.name() == 'SUBMITTED' ? 'badge-published' : 'badge-warn')}"
+                              th:text="${attempt.status.label()}">Submitted</span>
+                    </td>
+                    <td class="nowrap"
+                        th:text="${attempt.submittedAt != null ? #temporals.format(attempt.submittedAt, 'dd MMM yyyy, HH:mm') : '—'}">—</td>
+                    <td class="numeric"
+                        th:text="${attempt.score != null ? #numbers.formatDecimal(attempt.score, 1, 1) + ' / ' + #numbers.formatDecimal(attempt.maxScore, 1, 1) : '—'}">—</td>
+                    <td class="numeric"
+                        th:text="${attempt.percentage() != null ? #numbers.formatDecimal(attempt.percentage(), 1, 1) + '%' : '—'}">—</td>
+                    <td>
+                        <span th:if="${attempt.percentage() == null}" class="muted">—</span>
+                        <span th:if="${attempt.percentage() != null}"
+                              class="badge"
+                              th:classappend="${attempt.percentage().compareTo(passPercentage) >= 0 ? 'badge-success' : 'badge-danger'}"
+                              th:text="${attempt.percentage().compareTo(passPercentage) >= 0 ? 'Pass' : 'Fail'}">Pass</span>
+                    </td>
+                    <td class="text-right">
+                        <a class="btn btn-sm btn-outline"
+                           th:if="${attempt.status.name() != 'IN_PROGRESS'}"
+                           th:href="@{/teacher/attempts/{id}(id=${attempt.attemptId})}">Details</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" th:if="${attempts.items.isEmpty()}">
+        <div class="empty-state">
+            <div class="icon"><i class="bi bi-people"></i></div>
+            <h3>No student attempts yet</h3>
+            <p>Attempts appear here as soon as a student starts this examination.</p>
+            <a class="btn btn-primary" th:href="@{/teacher/quizzes/{id}/preview(id=${quiz.id})}">Open preview</a>
+        </div>
+    </section>
+
+    <div class="pagination" th:if="${attempts.totalPages() > 1}">
+        <a class="btn btn-sm btn-outline" th:if="${attempts.hasPrevious()}"
+           th:href="@{/teacher/quizzes/{id}/attempts(id=${quiz.id}, page=${attempts.page - 1})}">Previous</a>
+        <span class="page-info">
+            Page <span th:text="${attempts.page}">1</span> of <span th:text="${attempts.totalPages()}">1</span>
+            · <span th:text="${attempts.total}">0</span> attempts
+        </span>
+        <a class="btn btn-sm btn-outline" th:if="${attempts.hasNext()}"
+           th:href="@{/teacher/quizzes/{id}/attempts(id=${quiz.id}, page=${attempts.page + 1})}">Next</a>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

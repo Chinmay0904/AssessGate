@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Published examinations')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>Published examinations</h1>
+            <p>These assessments are live for students. Questions are read-only once published.</p>
+        </div>
+        <a class="btn btn-outline" th:href="@{/teacher/quizzes}">All examinations</a>
+    </div>
+
+    <div class="grid-3" th:if="${!quizzes.isEmpty()}">
+        <article class="exam-card" th:each="quiz : ${quizzes}">
+            <div class="row-between">
+                <span class="badge badge-published">Published</span>
+                <span class="small muted"
+                      th:text="${quiz.publishedAt != null ? #temporals.format(quiz.publishedAt, 'dd MMM yyyy') : ''}">date</span>
+            </div>
+            <h3 th:text="${quiz.title}">Title</h3>
+            <p class="desc" th:text="${quiz.description}">Description</p>
+            <div class="exam-meta">
+                <span><i class="bi bi-list-ol"></i> <span th:text="${quiz.questionCount}">0</span> questions</span>
+                <span><i class="bi bi-award"></i> <span th:text="${#numbers.formatDecimal(quiz.totalMarks, 1, 1)}">0</span> marks</span>
+                <span><i class="bi bi-clock"></i> <span th:text="${quiz.durationMinutes}">0</span> min</span>
+                <span><i class="bi bi-arrow-repeat"></i> <span th:text="${quiz.maxAttempts}">1</span> attempts</span>
+            </div>
+            <div class="actions">
+                <a class="btn btn-sm btn-primary" th:href="@{/teacher/quizzes/{id}/attempts(id=${quiz.id})}">
+                    <i class="bi bi-people"></i> Results
+                </a>
+                <a class="btn btn-sm btn-outline" th:href="@{/teacher/quizzes/{id}/preview(id=${quiz.id})}">Preview</a>
+                <form class="inline-form" th:action="@{/teacher/quizzes/{id}/archive(id=${quiz.id})}" method="post"
+                      data-confirm="Archive this examination? No new attempts will be accepted.">
+                    <button type="submit" class="btn btn-sm btn-ghost">Archive</button>
+                </form>
+            </div>
+        </article>
+    </div>
+
+    <section class="card" th:if="${quizzes.isEmpty()}">
+        <div class="empty-state">
+            <div class="icon"><i class="bi bi-broadcast"></i></div>
+            <h3>Nothing published yet</h3>
+            <p>A draft becomes visible to students only after you publish it with valid questions.</p>
+            <a class="btn btn-primary" th:href="@{/teacher/quizzes}">Go to my examinations</a>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

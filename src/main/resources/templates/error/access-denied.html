@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access denied')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container container-narrow">
+    <div class="card" style="text-align:center;padding:44px 28px">
+        <div class="empty-state" style="padding:0">
+            <div class="icon" style="background:var(--danger-soft);color:var(--danger)">
+                <i class="bi bi-shield-x"></i>
+            </div>
+            <h1>Access denied</h1>
+            <p style="max-width:32rem;margin:0 auto 20px">
+                This area belongs to a different role. If you believe you should have access, contact your
+                instructor or administrator.
+            </p>
+            <div class="row" style="justify-content:center">
+                <a class="btn btn-primary" th:href="@{/dashboard}">
+                    <i class="bi bi-speedometer2"></i> Go to my dashboard
+                </a>
+                <a class="btn btn-outline" th:href="@{/}">Back to home</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Administration')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>Administration</h1>
+            <p>Teacher and student accounts for this AssessGate instance, and the platform totals.</p>
+        </div>
+        <div class="row">
+            <a class="btn btn-outline" th:href="@{/teacher/dashboard}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a class="btn btn-primary" th:href="@{/teacher/quizzes/new}">
+                <i class="bi bi-plus-lg"></i> New examination
+            </a>
+        </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:22px">
+        <div class="card">
+            <div class="muted">Teachers</div>
+            <div style="font-size:2rem;font-weight:700" th:text="${teacherCount}">3</div>
+            <div class="help">Can author examinations and provision accounts</div>
+        </div>
+        <div class="card">
+            <div class="muted">Students</div>
+            <div style="font-size:2rem;font-weight:700" th:text="${studentCount}">4</div>
+            <div class="help">Can attempt published examinations only</div>
+        </div>
+        <div class="card">
+            <div class="muted">Examinations / attempts</div>
+            <div style="font-size:2rem;font-weight:700">
+                <span th:text="${quizCount}">6</span> / <span th:text="${attemptCount}">8</span>
+            </div>
+            <div class="help">Across every teacher on the platform</div>
+        </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:26px">
+        <form class="card" th:action="@{/teacher/admin/users}" th:object="${staffRequest}" method="post"
+              data-single-submit>
+            <h2 style="margin-top:0">Create an account</h2>
+            <p class="muted">Passwords are hashed with BCrypt. Nothing is emailed; share the credentials you set
+                here with the person directly.</p>
+
+            <div class="field">
+                <label for="fullName">Full name</label>
+                <input type="text" id="fullName" th:field="*{fullName}" maxlength="120" required
+                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
+                       placeholder="e.g. Prof. Arjun Nair">
+                <span class="form-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Error</span>
+            </div>
+
+            <div class="field">
+                <label for="email">Email address</label>
+                <input type="email" id="email" th:field="*{email}" maxlength="180" required
+                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                       placeholder="name@college.edu">
+                <span class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</span>
+            </div>
+
+            <div class="form-row">
+                <div class="field">
+                    <label for="password">Temporary password</label>
+                    <input type="password" id="password" th:field="*{password}" minlength="8" maxlength="72" required
+                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                           placeholder="At least 8 characters">
+                    <span class="help">Must contain a letter and a number.</span>
+                    <span class="form-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</span>
+                </div>
+                <div class="field">
+                    <label for="role">Role</label>
+                    <select id="role" th:field="*{role}">
+                        <option value="TEACHER">Teacher (admin panel access)</option>
+                        <option value="STUDENT">Student</option>
+                    </select>
+                    <span class="form-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Error</span>
+                </div>
+            </div>
+
+            <div class="row" style="justify-content:flex-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-person-plus"></i> Create account
+                </button>
+            </div>
+        </form>
+
+        <div class="card">
+            <h2 style="margin-top:0">Who can do what</h2>
+            <ul style="padding-left:18px;margin:0;display:grid;gap:8px">
+                <li><strong>Teachers</strong> sign in at <code>/login</code>, land on
+                    <code>/teacher/dashboard</code>, author and publish examinations, read every attempt of
+                    their own examinations, and create accounts here.</li>
+                <li><strong>Students</strong> register themselves at <code>/register</code> (always a student — the
+                    role cannot be chosen) or are created here, and only ever see published examinations.</li>
+                <li><strong>New teachers</strong> register at <code>/register/teacher</code> or are created with the
+                    form on this page, so the number of teachers is never fixed.</li>
+                <li>There is no separate administrator role: a teacher is the administrator for their
+                    examinations and can provision further teacher accounts here.</li>
+                <li>The role follows the endpoint or the validated role field on this form — a public student
+                    registration can never create a teacher.</li>
+            </ul>
+        </div>
+    </div>
+
+    <form class="card" style="max-width:640px;margin-bottom:26px" th:action="@{/teacher/admin/password}"
+          method="post" data-single-submit>
+        <h2 style="margin-top:0">Reset a password</h2>
+        <p class="muted">Use this when someone cannot sign in: the new password replaces the old one
+            immediately, and nothing else about the account changes.</p>
+        <div class="form-row">
+            <div class="field">
+                <label for="userId">Account</label>
+                <select id="userId" name="userId" required>
+                    <option th:each="account : ${accounts}" th:value="${account.id}"
+                            th:text="${account.fullName} + ' — ' + ${account.email} + ' (' + ${account.role.name()} + ')'">Account</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="newPassword">New password</label>
+                <input type="password" id="newPassword" name="password" minlength="8" maxlength="72" required
+                       placeholder="At least 8 characters">
+                <span class="help">Must contain a letter and a number.</span>
+            </div>
+        </div>
+        <div class="row" style="justify-content:flex-end">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-key"></i> Set password
+            </button>
+        </div>
+    </form>
+
+    <div class="card" style="margin-bottom:26px">
+        <div class="page-head" style="margin-bottom:12px">
+            <div>
+                <h2 style="margin:0">Student performance</h2>
+                <p class="muted" style="margin:4px 0 0">Every student, and whether they have attempted an
+                    examination.</p>
+            </div>
+            <span class="muted"
+                  th:text="${attemptedCount} + ' attempted · ' + ${notAttemptedCount} + ' not yet'">3 attempted · 1 not yet</span>
+        </div>
+        <div class="table-wrap" th:if="${!studentPerformance.isEmpty()}">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th class="numeric">Attempts</th>
+                    <th class="numeric">Examinations attempted</th>
+                    <th class="numeric">Average score</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${studentPerformance}">
+                    <td class="title-cell" th:text="${row.fullName}">Student</td>
+                    <td th:text="${row.email}">student@example.com</td>
+                    <td class="numeric" th:text="${row.attempts}">0</td>
+                    <td class="numeric" th:text="${row.examsAttempted}">0</td>
+                    <td class="numeric"
+                        th:text="${row.attempts > 0 ? #numbers.formatDecimal(row.averagePercentage, 1, 1) + '%' : '—'}">—</td>
+                    <td>
+                        <span class="badge" th:classappend="${row.attempts > 0} ? 'badge-success' : 'badge-warn'"
+                              th:text="${row.attempts > 0} ? 'Attempted' : 'Not attempted'">Attempted</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty-state" th:if="${studentPerformance.isEmpty()}">
+            <div class="icon"><i class="bi bi-people"></i></div>
+            <h3>No students yet</h3>
+            <p>Student accounts appear here as soon as they register or are created above.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="page-head" style="margin-bottom:12px">
+            <h2 style="margin:0">All accounts</h2>
+            <span class="muted" th:text="${teacherCount + studentCount} + ' total'">7 total</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Created</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="account : ${accounts}">
+                    <td th:text="${account.fullName}">Aarav Sharma</td>
+                    <td th:text="${account.email}">student@assessgate.dev</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${account.role.name() == 'TEACHER'} ? 'badge-published' : 'badge-success'"
+                              th:text="${account.role.name()}">STUDENT</span>
+                    </td>
+                    <td th:text="${#temporals.format(account.createdAt, 'dd MMM yyyy, HH:mm')}">06 Dec 2026, 10:00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

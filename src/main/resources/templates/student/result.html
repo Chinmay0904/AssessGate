@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Result')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container container-narrow">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>Examination result</h1>
+            <p>Graded automatically by the server when you submitted.</p>
+        </div>
+        <a class="btn btn-outline" th:href="@{/student/dashboard}">Dashboard</a>
+    </div>
+
+    <section class="score-hero" style="margin-bottom:20px">
+        <div class="score-ring" th:classappend="${result.passed} ? 'pass' : 'fail'">
+            <strong th:text="${#numbers.formatDecimal(result.percentage, 1, 1)} + '%'">0%</strong>
+            <span th:text="${result.passed} ? 'Passed' : 'Not passed'">Passed</span>
+        </div>
+        <div>
+            <h2 style="margin-bottom:2px" th:text="${result.quizTitle}">Examination</h2>
+            <p class="small muted" style="margin-bottom:12px">
+                <span th:text="${result.studentName}">Student</span> ·
+                Set by <span th:text="${result.teacherName}">Teacher</span> ·
+                Attempt <span th:text="${result.attemptNumber}">1</span>
+            </p>
+            <div class="score-facts">
+                <div><span>Marks</span>
+                    <strong th:text="${#numbers.formatDecimal(result.score, 1, 1)} + ' / ' + ${#numbers.formatDecimal(result.maxScore, 1, 1)}">0 / 0</strong>
+                </div>
+                <div><span>Correct</span><strong th:text="${result.correctCount}">0</strong></div>
+                <div><span>Incorrect</span><strong th:text="${result.incorrectCount}">0</strong></div>
+                <div><span>Unanswered</span><strong th:text="${result.unansweredCount}">0</strong></div>
+            </div>
+            <p class="small muted mt-2 mb-0">
+                <i class="bi bi-calendar-check"></i>
+                <span th:text="${result.submittedAt != null ? #temporals.format(result.submittedAt, 'dd MMM yyyy, HH:mm') : '—'}">—</span>
+                · Status <span th:text="${result.status.label()}">Submitted</span>
+                · Pass mark <span th:text="${#numbers.formatDecimal(result.passPercentage, 1, 1)} + '%'">40%</span>
+            </p>
+        </div>
+        <div>
+            <span class="badge" th:classappend="${result.passed} ? 'badge-success' : 'badge-danger'"
+                  th:text="${result.passed} ? 'Pass' : 'Fail'">Pass</span>
+        </div>
+    </section>
+
+    <section class="card" style="margin-bottom:20px">
+        <div class="card-head">
+            <h2>Summary</h2>
+            <span class="small muted">
+                <span th:text="${result.totalQuestions}">0</span> questions ·
+                <span th:text="${result.status.name() == 'EXPIRED' ? 'Auto-submitted when time expired' : 'Submitted by you'}">Submitted</span>
+            </span>
+        </div>
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Question</th>
+                    <th class="numeric">Marks</th>
+                    <th>Awarded</th>
+                    <th>Outcome</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${result.questions}">
+                    <td class="title-cell">
+                        Q<span th:text="${row.position}">1</span> —
+                        <span class="muted" th:text="${#strings.abbreviate(row.questionText, 90)}">Question</span>
+                    </td>
+                    <td class="numeric" th:text="${#numbers.formatDecimal(row.points, 1, 1)}">0</td>
+                    <td class="numeric" th:text="${#numbers.formatDecimal(row.awardedPoints, 1, 1)}">0</td>
+                    <td>
+                        <span class="badge badge-success" th:if="${row.correct}">
+                            <i class="bi bi-check2"></i> Correct
+                        </span>
+                        <span class="badge badge-danger" th:if="${row.answered and !row.correct}">
+                            <i class="bi bi-x"></i> Incorrect
+                        </span>
+                        <span class="badge badge-draft" th:if="${!row.answered}">Unanswered</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="row" style="justify-content:space-between">
+        <a class="btn btn-outline" th:href="@{/student/exams}">Back to examinations</a>
+        <a class="btn btn-primary" th:href="@{/student/attempts/{id}/review(id=${result.attemptId})}">
+            <i class="bi bi-eye"></i> Review answers &amp; correct answers
+        </a>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
