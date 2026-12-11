@@ -1340,6 +1340,12 @@ input.is-invalid, textarea.is-invalid, select.is-invalid { border-color: var(--d
 .demo-group .demo-pills { margin-bottom: 0; }
 .demo-head { margin-bottom: 12px; }
 .dot-sep { color: var(--border-strong); margin: 0 4px; }
+.auth-footer { font-size: .82rem; }
+.demo-pills { gap: 6px; }
+.demo-pill { padding: 6px 10px; font-size: .8rem; }
+@media (min-width: 560px) {
+    .auth-footer { white-space: nowrap; }
+}
 
 /* ---------- administration panel ---------- */
 
