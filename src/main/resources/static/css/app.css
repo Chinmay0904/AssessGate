@@ -1222,28 +1222,6 @@ input.is-invalid, textarea.is-invalid, select.is-invalid { border-color: var(--d
     box-shadow: 0 26px 60px -40px rgba(30, 58, 138, .55);
 }
 
-/* Department pills sit between the subtitle and the account actions. */
-.hero-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    margin: 0 0 20px;
-}
-.hero-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: #fff;
-    color: #475569;
-    font-size: .78rem;
-    font-weight: 600;
-}
-.hero-tag i { color: var(--accent); }
-
 /* One elevated statistics bar instead of four floating cards. */
 .stats-strip {
     display: grid;
