@@ -17,19 +17,32 @@
 
     <div class="grid-3" th:if="${!exams.isEmpty()}">
         <article class="exam-card" th:each="exam : ${exams}">
-            <div class="row-between">
+            <div class="exam-card-top">
+                <span class="branch-badge"
+                      th:classappend="${'branch-' + @subjectBadge.tone(exam.title)}"
+                      th:title="${@subjectBadge.label(exam.title)}">
+                    <span class="branch-code" th:text="${@subjectBadge.code(exam.title)}">COMP</span>
+                    <span class="branch-name" th:text="${@subjectBadge.label(exam.title)}">Computer Engineering</span>
+                </span>
                 <span class="badge" th:classappend="${exam.activeAttemptId != null ? 'badge-live' : 'badge-published'}"
-                      th:text="${exam.activeAttemptId != null ? 'In progress' : 'Published'}">Published</span>
-                <span class="small muted" th:text="${exam.attemptsRemaining()} + ' of ' + ${exam.maxAttempts} + ' attempts left'">1 of 1 left</span>
+                      th:text="${exam.activeAttemptId != null ? 'IN PROGRESS' : 'PUBLISHED'}">PUBLISHED</span>
             </div>
             <h3 th:text="${exam.title}">Title</h3>
             <p class="desc" th:text="${exam.description}">Description</p>
-            <div class="exam-meta">
-                <span><i class="bi bi-person-video3"></i> <span th:text="${exam.teacherName}">Teacher</span></span>
-                <span><i class="bi bi-clock"></i> <span th:text="${exam.durationMinutes}">0</span> min</span>
-                <span><i class="bi bi-list-ol"></i> <span th:text="${exam.questionCount}">0</span> questions</span>
-                <span><i class="bi bi-award"></i> <span th:text="${#numbers.formatDecimal(exam.totalMarks, 1, 1)}">0</span> marks</span>
+            <div class="exam-pills">
+                <span class="pill"><i class="bi bi-list-ol"></i>
+                    <span th:text="${exam.questionCount} + ' Questions'">10 Questions</span></span>
+                <span class="pill"><i class="bi bi-clock"></i>
+                    <span th:text="${exam.durationMinutes} + ' Mins'">25 Mins</span></span>
+                <span class="pill"><i class="bi bi-award"></i>
+                    <span th:text="${#numbers.formatDecimal(exam.totalMarks, 1, 0)} + ' Marks'">10 Marks</span></span>
             </div>
+            <p class="exam-author">
+                <i class="bi bi-person-video3"></i>
+                <span th:text="${exam.teacherName}">Teacher</span>
+                <span class="muted">·</span>
+                <span th:text="${exam.attemptsRemaining()} + ' of ' + ${exam.maxAttempts} + ' attempts left'">1 of 3 left</span>
+            </p>
             <div class="actions">
                 <a class="btn btn-sm btn-primary" th:if="${exam.activeAttemptId != null}"
                    th:href="@{/student/attempts/{id}(id=${exam.activeAttemptId})}">

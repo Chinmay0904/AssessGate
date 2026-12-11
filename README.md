@@ -250,8 +250,18 @@ re-ordering, answer autosave (row lock + upsert) and grading/finalization all ru
 
 ## 6. Application screens
 
-No screenshots are committed to this repository, so nothing here can go stale. To review the interface,
-run the application and open <http://localhost:8080>:
+Screenshots live in [`docs/screenshots/`](docs/screenshots). The folder guide lists the shot list; a file
+saved with the expected name (for example `01-landing.png`) appears in the tables below.
+
+| Landing page | Student examinations |
+|---|---|
+| ![Landing page with hero statistics](docs/screenshots/01-landing.png) | ![Exam cards with branch badges](docs/screenshots/03-student-exams.png) |
+
+| Active attempt: timer and palette | Graded result |
+|---|---|
+| ![Timed attempt with question palette](docs/screenshots/05-exam-running.png) | ![Score summary card](docs/screenshots/06-result.png) |
+
+To review the interface locally, run the application and open <http://localhost:8080>:
 
 ```bash
 ./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
@@ -568,27 +578,45 @@ All settings are externalized (see [`.env.example`](.env.example)):
 
 ## 16. First run and account creation
 
-The schema is created empty by Flyway on first boot: there are no seeded users, examinations or attempts.
-Everything is created through the application, with the same validation a real user goes through.
+Flyway creates the six tables on first boot. `DataSeeder` then adds a demonstrable data set. The seeder is
+idempotent: it looks each account and each examination up before writing, so a restart never duplicates a
+row. It runs **only in the `dev` profile**, so a production deployment (`APP_PROFILE=prod`) never creates
+accounts with a well-known password; the test suite keeps its own data.
 
-1. Open <http://localhost:8080> and choose **Create a teacher account** (`/register/teacher`). The teacher
-   role is fixed by the endpoint, never by a form field.
-2. Sign in and open **Admin** (`/teacher/admin`) to see the platform totals and the account list.
-3. Use **Create an account** on that panel, or the public `/register` form, to add students or more teachers.
-   A teacher can author examinations immediately; a student sees published examinations only.
+### Demo accounts and seeded examinations
+
+| Role | Name | Email | Password | Author of |
+|---|---|---|---|---|
+| TEACHER | Dr. Rajesh Kulkarni | `rajesh.kulkarni@assessgate.edu` | `Teacher@123` | BE Computer Engineering: Operating Systems, DBMS & Algorithms |
+| TEACHER | Prof. Sneha Deshmukh | `sneha.deshmukh@assessgate.edu` | `Teacher@123` | BE Information Technology: Cloud Computing, Web Security & Networks |
+| TEACHER | Dr. Vikram Joshi | `vikram.joshi@assessgate.edu` | `Teacher@123` | BE EXTC Engineering: Signals, Digital Communication & Embedded Systems |
+| TEACHER | Prof. Ananya Nair | `ananya.nair@assessgate.edu` | `Teacher@123` | BE AI & Data Science: Machine Learning, Deep Learning & Statistical Inference |
+| STUDENT | Demo Student | `student.demo@assessgate.edu` | `Student@123` | — |
+
+Each examination holds **10 verified BE-level questions** (4 options, 1 correct, 1 mark each), is
+**PUBLISHED**, and allows 3 attempts. Passwords are BCrypt-hashed by the normal registration path, so the
+seed contains no plain-text credential in the database.
+
+1. Open <http://localhost:8080>. The login page has a **Quick demo access** panel: click a pill and the
+   email and password fields are filled for you.
+2. A teacher sees their own examination and its results; open **Admin** (`/teacher/admin`) for platform
+   totals, account provisioning and password reset.
+3. The student sees all four published examinations and can attempt any of them.
 
 There is **no separate administrator role**: a teacher *is* the administrator. Any teacher can create
-further teachers and students, and can reset a password from **Admin → Reset a password**.
+further teachers and students, can reset a password from **Admin → Reset a password**, and can delete an
+account from the **All accounts** table. A student's attempts are removed with the account, a teacher who
+still owns examinations is refused, and the signed-in account can never delete itself.
 
-Nothing is seeded in any profile, so the account list is exactly the accounts you create. The production
-bootstrap variables (`ASSESSIFY_BOOTSTRAP_TEACHER_*`) remain available when there is no way to reach the
-registration form on first boot.
+The demo seeder runs in the `dev` profile only; the production bootstrap variables
+(`ASSESSIFY_BOOTSTRAP_TEACHER_*`) remain available when no account exists yet. To start from an empty
+development platform, set `ASSESSIFY_SEED_DEMO_DATA=false`.
 
 ---
 
 ## 17. Running tests
 
-The suite runs against **real PostgreSQL** (130 automated tests: unit, integration, web/RBAC, database constraints). All 130 pass; the Testcontainers case runs when a Docker daemon is available and skips itself when it is not:
+The suite runs against **real PostgreSQL** (unit, integration, web/RBAC, database constraints). All tests pass; the Testcontainers case runs when a Docker daemon is available and skips itself when it is not:
 
 ```bash
 # point the tests at a database they may write to

@@ -3,16 +3,21 @@ package com.assessify.controller;
 import com.assessify.dto.StaffAccountRequest;
 import com.assessify.enums.Role;
 import com.assessify.exception.BusinessException;
+import com.assessify.model.User;
 import com.assessify.repository.AttemptRepository;
 import com.assessify.repository.QuizRepository;
 import com.assessify.repository.UserRepository;
+import com.assessify.security.CurrentUser;
 import com.assessify.service.AuthService;
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -44,10 +49,45 @@ public class AdminController {
     }
 
     @GetMapping
-    public String panel(Model model) {
+    public String panel(Model model, Authentication authentication) {
         model.addAttribute("staffRequest", new StaffAccountRequest());
+        model.addAttribute("currentUserId", CurrentUser.id(authentication));
         populate(model);
         return "teacher/admin";
+    }
+
+    /**
+     * Deletes one account. The signed-in teacher can never delete their own account, a teacher who still
+     * owns examinations is refused with a readable message, and a student's attempts are removed first so
+     * the foreign keys never raise a constraint error.
+     */
+    @PostMapping("/accounts/{id}/delete")
+    @Transactional
+    public String deleteAccount(@PathVariable long id,
+                                Authentication authentication,
+                                RedirectAttributes redirectAttributes) {
+        if (id == CurrentUser.id(authentication)) {
+            redirectAttributes.addFlashAttribute("error",
+                    "You cannot delete the account you are signed in with.");
+            return "redirect:/teacher/admin";
+        }
+        User account = userRepository.findById(id).orElse(null);
+        if (account == null) {
+            redirectAttributes.addFlashAttribute("error", "That account no longer exists.");
+            return "redirect:/teacher/admin";
+        }
+        if (account.isTeacher() && quizRepository.countByTeacher(id) > 0) {
+            redirectAttributes.addFlashAttribute("error",
+                    "This teacher still owns examinations. Remove those examinations first.");
+            return "redirect:/teacher/admin";
+        }
+        if (account.isStudent()) {
+            attemptRepository.deleteByStudent(id);
+        }
+        userRepository.deleteById(id);
+        redirectAttributes.addFlashAttribute("message",
+                account.fullName() + "'s account was deleted.");
+        return "redirect:/teacher/admin";
     }
 
     @PostMapping("/users")

@@ -34,6 +34,7 @@
                 <div><span>Correct</span><strong th:text="${result.correctCount}">0</strong></div>
                 <div><span>Incorrect</span><strong th:text="${result.incorrectCount}">0</strong></div>
                 <div><span>Unanswered</span><strong th:text="${result.unansweredCount}">0</strong></div>
+                <div><span>Time taken</span><strong th:text="${result.timeTakenLabel()}">0 s</strong></div>
             </div>
             <p class="small muted mt-2 mb-0">
                 <i class="bi bi-calendar-check"></i>
@@ -44,7 +45,9 @@
         </div>
         <div>
             <span class="badge" th:classappend="${result.passed} ? 'badge-success' : 'badge-danger'"
-                  th:text="${result.passed} ? 'Pass' : 'Fail'">Pass</span>
+                  th:text="${result.passed} ? 'PASSED' : 'NOT PASSED'">PASSED</span>
+            <div class="small muted mt-2" th:if="${result.quizTitle != null}"
+                 th:text="${@subjectBadge.code(result.quizTitle)}">COMP</div>
         </div>
     </section>
 

@@ -70,6 +70,10 @@ public class UserRepository extends JdbcSupport {
                 """, USER_MAPPER);
     }
 
+    public int deleteById(long id) {
+        return jdbc.update("DELETE FROM users WHERE id = ?", id);
+    }
+
     public long countByRole(Role role) {
         Long count = jdbc.queryForObject("SELECT COUNT(*) FROM users WHERE role = ?", Long.class, role.name());
         return count == null ? 0 : count;

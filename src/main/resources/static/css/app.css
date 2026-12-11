@@ -6,9 +6,10 @@
    ============================================================ */
 
 :root {
-    --bg: #F8FAFC;
+    --bg: #F1F5F9;
     --surface: #FFFFFF;
     --surface-muted: #F1F5F9;
+    --accent: #2563EB;
     --border: #E2E8F0;
     --border-strong: #CBD5E1;
     --brand: #1E3A8A;
@@ -29,7 +30,9 @@
     --radius-lg: 16px;
     --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
     --shadow: 0 1px 3px rgba(15, 23, 42, .07), 0 10px 24px -12px rgba(15, 23, 42, .18);
-    --font: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --shadow-lg: 0 2px 4px rgba(15, 23, 42, .06), 0 18px 40px -18px rgba(15, 23, 42, .28);
+    --speed: 150ms;
+    --font: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
     --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
 }
 
@@ -1009,3 +1012,413 @@ input.is-invalid, textarea.is-invalid, select.is-invalid { border-color: var(--d
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
 }
+
+/* ============================================================
+   Deep Indigo & Slate — landing hero, demo access, branch badges
+   ============================================================ */
+
+.hero.hero-mesh {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(900px 420px at 18% -10%, rgba(37, 99, 235, .16), transparent 62%),
+        radial-gradient(700px 380px at 82% 0%, rgba(30, 58, 138, .14), transparent 60%),
+        linear-gradient(180deg, #FFFFFF 0%, var(--bg) 100%);
+}
+.hero-glow {
+    position: absolute;
+    inset: -30% -15% auto -15%;
+    height: 560px;
+    pointer-events: none;
+    background: conic-gradient(from 120deg at 50% 50%,
+        rgba(37, 99, 235, .10), rgba(14, 165, 233, .07), rgba(30, 58, 138, .12), rgba(37, 99, 235, .10));
+    filter: blur(70px);
+    opacity: .85;
+}
+.hero .container { position: relative; z-index: 1; }
+.hero h1 { letter-spacing: -.02em; font-weight: 800; }
+
+.stats-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin: 34px auto 0;
+    max-width: 780px;
+}
+.stat-chip {
+    background: rgba(255, 255, 255, .8);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    text-align: left;
+    box-shadow: var(--shadow-sm);
+}
+.stat-chip strong {
+    display: block;
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--brand);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.stat-chip span {
+    font-size: .74rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.section-muted {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.role-grid { display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.role-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    transition: transform var(--speed) ease, box-shadow var(--speed) ease;
+}
+.role-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.role-head { display: flex; gap: 12px; align-items: center; }
+.role-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 1.15rem;
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+.role-card.student .role-icon { background: #F5F3FF; color: #6D28D9; }
+.role-card h3 { margin: 0; font-size: 1.1rem; }
+.role-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.role-list li { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; }
+.role-list i { color: var(--success); margin-top: 2px; }
+.role-card .btn { margin-top: auto; }
+
+/* ---------- quick demo access ---------- */
+
+.demo-panel {
+    margin-top: 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, #FFFFFF, var(--surface-muted));
+    padding: 16px;
+}
+.demo-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--brand);
+    margin-bottom: 10px;
+}
+.demo-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.demo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--text);
+    transition: border-color var(--speed) ease, color var(--speed) ease, box-shadow var(--speed) ease;
+}
+.demo-pill:hover { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+.demo-pill:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, .38); }
+.demo-pill.is-active { border-color: var(--primary); background: var(--primary-soft); color: var(--brand); }
+.demo-code {
+    font-family: var(--mono);
+    font-size: .7rem;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--brand);
+}
+.demo-pill-student .demo-code { background: #F5F3FF; color: #6D28D9; }
+.demo-panel code {
+    font-family: var(--mono);
+    font-size: .78rem;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 5px;
+}
+
+/* ---------- branch badges and exam pills ---------- */
+
+.branch-badge { display: inline-flex; align-items: center; gap: 7px; font-size: .74rem; font-weight: 700; }
+.branch-code { font-family: var(--mono); padding: 3px 8px; border-radius: 6px; border: 1px solid; white-space: nowrap; }
+.branch-name { color: var(--muted); font-weight: 600; }
+.branch-comp .branch-code { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+.branch-it .branch-code { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+.branch-extc .branch-code { background: #FFF7ED; color: #C2410C; border-color: #FED7AA; }
+.branch-aids .branch-code { background: #F5F3FF; color: #6D28D9; border-color: #DDD6FE; }
+.branch-gen .branch-code { background: var(--surface-muted); color: var(--muted); border-color: var(--border); }
+
+.exam-card { transition: border-color var(--speed) ease, box-shadow var(--speed) ease, transform var(--speed) ease; }
+.exam-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow); transform: translateY(-2px); }
+.exam-card-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.exam-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    font-size: .78rem;
+    color: #475569;
+    font-weight: 600;
+}
+.pill i { color: var(--primary); }
+.exam-author { display: flex; align-items: center; gap: 7px; font-size: .82rem; color: var(--muted); margin: 0; }
+.exam-author i { color: var(--brand); }
+
+@media (max-width: 760px) {
+    .role-grid { grid-template-columns: minmax(0, 1fr); }
+    .hero h1 { font-size: 2rem; }
+}
+
+/* ============================================================
+   Landing refinement, unified stats bar and auth polish
+   ============================================================ */
+
+/* Structured hero: narrow, framed column over a faint indigo grid. */
+.hero.hero-mesh {
+    background:
+        linear-gradient(rgba(30, 58, 138, .04) 1px, transparent 1px) 0 0 / 44px 44px,
+        linear-gradient(90deg, rgba(30, 58, 138, .04) 1px, transparent 1px) 0 0 / 44px 44px,
+        radial-gradient(900px 420px at 18% -10%, rgba(37, 99, 235, .16), transparent 62%),
+        radial-gradient(700px 380px at 82% 0%, rgba(30, 58, 138, .14), transparent 60%),
+        linear-gradient(180deg, #FFFFFF 0%, var(--bg) 100%);
+}
+.hero .container { max-width: 1120px; }
+.hero-mesh .hero-copy {
+    padding: 44px clamp(18px, 4vw, 56px) 40px;
+    border: 1px solid rgba(30, 58, 138, .10);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, .62);
+    box-shadow: 0 26px 60px -40px rgba(30, 58, 138, .55);
+}
+
+/* Department pills sit between the subtitle and the account actions. */
+.hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 0 0 20px;
+}
+.hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: #475569;
+    font-size: .78rem;
+    font-weight: 600;
+}
+.hero-tag i { color: var(--accent); }
+
+/* One elevated statistics bar instead of four floating cards. */
+.stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    max-width: 860px;
+    margin: 34px auto 0;
+    padding: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+.stat-chip {
+    background: none;
+    border: 0;
+    border-left: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 18px 12px;
+    text-align: center;
+}
+.stat-chip:first-child { border-left: 0; }
+.stat-chip strong { font-size: 1.75rem; color: var(--brand); }
+.stat-chip span { font-size: .72rem; }
+
+/* Feature cards share height, with the copy pinned to the top and even space below. */
+.feature {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.feature p { margin-bottom: 0; }
+.feature-section { margin-bottom: 3.5rem; }
+
+/* ---------- auth pages: one shared card ---------- */
+
+.auth-shell { padding: 2rem 1rem 3.5rem; }
+.auth-card {
+    max-width: 440px;
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+.auth-card .field { margin-bottom: .9rem; }
+.auth-card h1 { margin-bottom: 4px; }
+.auth-card .subtitle { margin-bottom: 18px; }
+
+.auth-role-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    margin-bottom: 12px;
+}
+.auth-role-pill.is-emerald { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.auth-role-pill.is-indigo { background: #e0e7ff; color: #1e3a8a; border: 1px solid #c7d2fe; }
+
+.password-field { position: relative; }
+.password-field input { padding-right: 46px; }
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: .95rem;
+    cursor: pointer;
+}
+.password-toggle:hover { background: var(--surface-muted); color: var(--brand); }
+
+.demo-group { display: grid; gap: 6px; margin-bottom: 10px; }
+.demo-group-label {
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+}
+.demo-group-label code { text-transform: none; letter-spacing: 0; }
+.demo-group .demo-pills { margin-bottom: 0; }
+.demo-head { margin-bottom: 12px; }
+.dot-sep { color: var(--border-strong); margin: 0 4px; }
+
+/* ---------- administration panel ---------- */
+
+main.container.admin-page { padding-bottom: 3rem; }
+.admin-page .card { overflow: visible; }
+.admin-page .table-wrap { overflow-x: auto; overflow-y: visible; padding-bottom: 2px; }
+.admin-page .table-wrap > table.data { min-width: 680px; }
+
+.role-pill { padding: 4px 10px; font-size: .72rem; letter-spacing: .04em; }
+.role-pill.role-teacher { background: #e0e7ff; color: #1e3a8a; border: 1px solid #c7d2fe; }
+.role-pill.role-student { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+
+.score-cell { font-weight: 700; }
+.score-cell.score-good { color: #15803D; }
+.score-cell.score-warn { color: #B45309; }
+.score-cell.score-bad { color: #B91C1C; }
+.score-cell.score-none { color: var(--muted); font-weight: 500; }
+
+.admin-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+.filter-pills {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+.filter-pill {
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--speed) ease, color var(--speed) ease, box-shadow var(--speed) ease;
+}
+.filter-pill:hover { color: var(--brand); }
+.filter-pill.is-active { background: #fff; color: var(--brand); box-shadow: var(--shadow-sm); }
+.search-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 260px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: #fff;
+}
+.search-field i { color: var(--muted); font-size: .9rem; }
+.search-field input {
+    width: 100%;
+    padding: 9px 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: .88rem;
+}
+.search-field input:focus { box-shadow: none; }
+.actions-col { width: 120px; }
+.actions-cell { white-space: nowrap; }
+.admin-empty { margin: 16px 4px 4px; color: var(--muted); font-size: .88rem; text-align: center; }
+table.data tr.is-hidden { display: none; }
+
+@media (max-width: 720px) {
+    .hero-mesh .hero-copy { padding: 28px 18px 26px; border-radius: 18px; }
+    .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat-chip:nth-child(odd) { border-left: 0; }
+    .stat-chip:nth-child(n + 3) { border-top: 1px solid var(--border); }
+    .search-field { min-width: 0; width: 100%; }
+    .admin-tools { align-items: stretch; }
+}
+

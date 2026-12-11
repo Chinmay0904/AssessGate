@@ -6,6 +6,9 @@
 
 <div class="auth-shell">
     <div class="auth-card">
+        <span class="auth-role-pill"
+              th:classappend="${teacher} ? ' is-indigo' : ' is-emerald'"
+              th:text="${teacher} ? 'FACULTY REGISTRATION' : 'STUDENT REGISTRATION'">STUDENT REGISTRATION</span>
         <h1 th:text="${teacher} ? 'Create your teacher account' : 'Create your student account'">Create your student account</h1>
         <p class="subtitle"
            th:text="${teacher} ? 'A teacher account can build examinations, publish them and read every result.' : 'A student account can attempt published examinations and review its own results.'">

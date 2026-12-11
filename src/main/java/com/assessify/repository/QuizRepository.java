@@ -155,6 +155,14 @@ public class QuizRepository extends JdbcSupport {
                 """, TEACHER_SUMMARY_MAPPER);
     }
 
+    /**
+     * Used by the demo seeder to stay idempotent: a teacher never owns two examinations with one title.
+     */
+    public Optional<Long> findIdByTeacherAndTitle(long teacherId, String title) {
+        return jdbc.query("SELECT id FROM quizzes WHERE teacher_id = ? AND title = ?",
+                (rs, rowNum) -> rs.getLong("id"), teacherId, title).stream().findFirst();
+    }
+
     public int updateStatus(long id, QuizStatus status) {
         return jdbc.update("""
                 UPDATE quizzes

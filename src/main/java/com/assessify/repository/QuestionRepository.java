@@ -72,6 +72,11 @@ public class QuestionRepository extends JdbcSupport {
         return count == null ? 0 : count;
     }
 
+    public long countAll() {
+        Long count = jdbc.queryForObject("SELECT COUNT(*) FROM questions", Long.class);
+        return count == null ? 0 : count;
+    }
+
     public BigDecimal totalPoints(long quizId) {
         BigDecimal total = jdbc.queryForObject(
                 "SELECT COALESCE(SUM(points), 0) FROM questions WHERE quiz_id = ?", BigDecimal.class, quizId);

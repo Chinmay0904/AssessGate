@@ -35,12 +35,22 @@
                 <tr th:each="quiz : ${quizzes}">
                     <td class="title-cell">
                         <a th:href="@{/teacher/quizzes/{id}/preview(id=${quiz.id})}" th:text="${quiz.title}">Title</a>
+                        <div class="row" style="gap:8px;margin:4px 0">
+                            <span class="branch-badge"
+                                  th:classappend="${'branch-' + @subjectBadge.tone(quiz.title)}">
+                                <span class="branch-code" th:text="${@subjectBadge.code(quiz.title)}">COMP</span>
+                            </span>
+                            <span class="pill"><i class="bi bi-list-ol"></i>
+                                <span th:text="${quiz.questionCount} + ' Questions'">10 Questions</span></span>
+                            <span class="pill"><i class="bi bi-clock"></i>
+                                <span th:text="${quiz.durationMinutes} + ' Mins'">25 Mins</span></span>
+                        </div>
                         <div class="small muted" th:text="${#strings.abbreviate(quiz.description, 80)}">Description</div>
                     </td>
                     <td>
                         <span class="badge"
                               th:classappend="${quiz.status == 'PUBLISHED' ? 'badge-published' : (quiz.status == 'DRAFT' ? 'badge-draft' : 'badge-archived')}"
-                              th:text="${#strings.capitalize(#strings.toLowerCase(quiz.status))}">Draft</span>
+                              th:text="${quiz.status}">DRAFT</span>
                     </td>
                     <td class="numeric" th:text="${quiz.questionCount}">0</td>
                     <td class="numeric" th:text="${#numbers.formatDecimal(quiz.totalMarks, 1, 1)}">0.0</td>

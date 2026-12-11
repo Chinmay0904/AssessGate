@@ -15,4 +15,21 @@ public record StudentPerformance(
         long examsAttempted,
         BigDecimal averagePercentage
 ) {
+    /**
+     * Colour band for the average score: {@code good} from 70%, {@code warn} from 40%, {@code bad}
+     * below 40%, and {@code none} when the student has not finished an attempt yet.
+     */
+    public String scoreTone() {
+        if (attempts == 0 || averagePercentage == null) {
+            return "none";
+        }
+        double percentage = averagePercentage.doubleValue();
+        if (percentage >= 70) {
+            return "good";
+        }
+        if (percentage >= 40) {
+            return "warn";
+        }
+        return "bad";
+    }
 }

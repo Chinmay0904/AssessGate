@@ -132,6 +132,14 @@ public class AttemptRepository extends JdbcSupport {
                 """, SUMMARY_MAPPER, quizId, limit, offset);
     }
 
+    /**
+     * Removes every attempt of a student before the account is deleted. The attempt_answers rows go with
+     * each attempt through the ON DELETE CASCADE foreign key, so no constraint blocks the deletion.
+     */
+    public int deleteByStudent(long studentId) {
+        return jdbc.update("DELETE FROM exam_attempts WHERE student_id = ?", studentId);
+    }
+
     public long countAll() {
         Long count = jdbc.queryForObject("SELECT COUNT(*) FROM exam_attempts", Long.class);
         return count == null ? 0 : count;

@@ -4,7 +4,7 @@
 <body>
 <div th:replace="~{fragments/layout :: navbar}"></div>
 
-<main class="container">
+<main class="container admin-page">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
     <div class="page-head">
@@ -164,7 +164,7 @@
                     <td th:text="${row.email}">student@example.com</td>
                     <td class="numeric" th:text="${row.attempts}">0</td>
                     <td class="numeric" th:text="${row.examsAttempted}">0</td>
-                    <td class="numeric"
+                    <td class="numeric score-cell" th:classappend="${'score-' + row.scoreTone()}"
                         th:text="${row.attempts > 0 ? #numbers.formatDecimal(row.averagePercentage, 1, 1) + '%' : '—'}">—</td>
                     <td>
                         <span class="badge" th:classappend="${row.attempts > 0} ? 'badge-success' : 'badge-warn'"
@@ -182,33 +182,68 @@
     </div>
 
     <div class="card">
-        <div class="page-head" style="margin-bottom:12px">
-            <h2 style="margin:0">All accounts</h2>
-            <span class="muted" th:text="${teacherCount + studentCount} + ' total'">7 total</span>
+        <div class="page-head" style="margin-bottom:14px">
+            <div>
+                <h2 style="margin:0">All accounts</h2>
+                <p class="muted" style="margin:4px 0 0">Every teacher and student on this instance.</p>
+            </div>
+            <span class="muted" id="accountCount" th:text="${teacherCount + studentCount} + ' total'">8 total</span>
         </div>
+
+        <div class="admin-tools">
+            <div class="filter-pills" role="group" aria-label="Filter accounts by role">
+                <button type="button" class="filter-pill is-active" data-account-filter="all">All</button>
+                <button type="button" class="filter-pill" data-account-filter="TEACHER">Teachers</button>
+                <button type="button" class="filter-pill" data-account-filter="STUDENT">Students</button>
+            </div>
+            <label class="search-field" for="accountSearch">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" id="accountSearch" placeholder="Search by name or email..."
+                       autocomplete="off" aria-label="Search accounts by name or email">
+            </label>
+        </div>
+
         <div class="table-wrap">
-            <table class="data">
+            <table class="data" id="accountsTable">
                 <thead>
                 <tr>
                     <th>Name</th>
                     <th>Email</th>
                     <th>Role</th>
                     <th>Created</th>
+                    <th class="actions-col">Actions</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="account : ${accounts}">
-                    <td th:text="${account.fullName}">Aarav Sharma</td>
+                <tr th:each="account : ${accounts}"
+                    th:attr="data-role=${account.role.name()},data-search=${#strings.toLowerCase(account.fullName + ' ' + account.email)}">
+                    <td class="title-cell" th:text="${account.fullName}">Aarav Sharma</td>
                     <td th:text="${account.email}">student@assessgate.dev</td>
                     <td>
-                        <span class="badge"
-                              th:classappend="${account.role.name() == 'TEACHER'} ? 'badge-published' : 'badge-success'"
+                        <span class="badge role-pill"
+                              th:classappend="${account.role.name() == 'TEACHER'} ? ' role-teacher' : ' role-student'"
                               th:text="${account.role.name()}">STUDENT</span>
                     </td>
                     <td th:text="${#temporals.format(account.createdAt, 'dd MMM yyyy, HH:mm')}">06 Dec 2026, 10:00</td>
+                    <td class="actions-cell">
+                        <button th:if="${account.id == currentUserId}" type="button"
+                                class="btn btn-sm btn-danger-outline" disabled title="Current user"
+                                aria-label="You cannot delete your own account">
+                            <i class="bi bi-trash3"></i> Delete
+                        </button>
+                        <form th:unless="${account.id == currentUserId}" class="inline-form"
+                              th:action="@{/teacher/admin/accounts/{id}/delete(id=${account.id})}" method="post"
+                              data-confirm="Delete this account? This cannot be undone.">
+                            <button type="submit" class="btn btn-sm btn-danger-outline"
+                                    th:attr="aria-label=${'Delete account for ' + account.fullName}">
+                                <i class="bi bi-trash3"></i> Delete
+                            </button>
+                        </form>
+                    </td>
                 </tr>
                 </tbody>
             </table>
+            <p class="admin-empty" id="accountSearchEmpty" hidden>No account matches this filter.</p>
         </div>
     </div>
 </main>

@@ -6,6 +6,8 @@ import com.assessify.support.IntegrationTestBase;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.OffsetDateTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -144,6 +146,55 @@ class AdminPanelIT extends IntegrationTestBase {
                         .param("userId", Long.toString(teacher.id()))
                         .param("password", "NewSecret@123"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("deleting a student removes the account and its attempts without a key error")
+    void teacherDeletesStudentWithAttempts() throws Exception {
+        User target = newStudent("Delete Me");
+        long quizId = newQuiz(teacher.id(), "Deletion test " + uniqueSuffix(), 20, 1);
+        long questionId = addQuestion(quizId, 1, "A question for the deletion test", "1.00", 1);
+        publish(quizId);
+        long attemptId = attemptRepository.insert(quizId, target.id(), 1,
+                OffsetDateTime.now(), OffsetDateTime.now().plusMinutes(20));
+        attemptAnswerRepository.saveSelection(attemptId, questionId, optionId(questionId, 1));
+
+        mockMvc.perform(post("/teacher/admin/accounts/" + target.id() + "/delete")
+                        .with(asTeacher()).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/teacher/admin"))
+                .andExpect(flash().attribute("message",
+                        org.hamcrest.Matchers.containsString("deleted")));
+
+        assertThat(userRepository.findById(target.id())).isEmpty();
+        assertThat(attemptRepository.findById(attemptId)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("a teacher cannot delete the account they are signed in with")
+    void teacherCannotDeleteOwnAccount() throws Exception {
+        mockMvc.perform(post("/teacher/admin/accounts/" + teacher.id() + "/delete")
+                        .with(asTeacher()).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("error",
+                        org.hamcrest.Matchers.containsString("signed in")));
+
+        assertThat(userRepository.findById(teacher.id())).isPresent();
+    }
+
+    @Test
+    @DisplayName("a teacher who still owns examinations cannot be deleted")
+    void teacherOwningExaminationsCannotBeDeleted() throws Exception {
+        User owner = newTeacher("Busy");
+        newQuiz(owner.id(), "Owned examination " + uniqueSuffix(), 20, 1);
+
+        mockMvc.perform(post("/teacher/admin/accounts/" + owner.id() + "/delete")
+                        .with(asTeacher()).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("error",
+                        org.hamcrest.Matchers.containsString("owns examinations")));
+
+        assertThat(userRepository.findById(owner.id())).isPresent();
     }
 
     @Test

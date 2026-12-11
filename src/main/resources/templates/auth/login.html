@@ -40,19 +40,60 @@
             </div>
             <div class="field">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" required autocomplete="current-password"
-                       placeholder="Your password">
+                <div class="password-field">
+                    <input type="password" id="password" name="password" required autocomplete="current-password"
+                           placeholder="Your password">
+                    <button type="button" class="password-toggle" data-password-toggle
+                            aria-label="Show password" aria-pressed="false">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
             </div>
             <button type="submit" class="btn btn-primary btn-block btn-lg">
                 <i class="bi bi-box-arrow-in-right"></i> Sign in
             </button>
         </form>
 
+        <section class="demo-panel" th:if="${demoAccounts != null and !demoAccounts.isEmpty()}"
+                 aria-label="Quick demo access">
+            <div class="demo-head">
+                <span><i class="bi bi-lightning-charge-fill"></i> Quick demo access</span>
+                <span class="small muted">Click a pill to fill the form</span>
+            </div>
+
+            <div class="demo-group">
+                <span class="demo-group-label">Teachers · <code>Teacher@123</code></span>
+                <div class="demo-pills">
+                    <button type="button" class="demo-pill demo-pill-teacher"
+                            th:each="account : ${demoAccounts}" th:if="${account.role() == 'TEACHER'}"
+                            th:attr="data-demo-email=${account.email},data-demo-password=${account.password}"
+                            th:title="${account.email} + ' · ' + ${account.role()}">
+                        <span class="demo-code" th:text="${account.branchCode()}">COMP</span>
+                        <span class="demo-label" th:if="${account.label() != account.branchCode()}"
+                              th:text="${account.label()}">Computer</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="demo-group">
+                <span class="demo-group-label">Student · <code>Student@123</code></span>
+                <div class="demo-pills">
+                    <button type="button" class="demo-pill demo-pill-student"
+                            th:each="account : ${demoAccounts}" th:if="${account.role() == 'STUDENT'}"
+                            th:attr="data-demo-email=${account.email},data-demo-password=${account.password}"
+                            th:title="${account.email} + ' · ' + ${account.role()}">
+                        <span class="demo-code" th:text="${account.branchCode()}">STU</span>
+                        <span class="demo-label" th:text="${account.label()}">Demo Student</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
         <p class="auth-footer">
-            New student? <a th:href="@{/register}">Create an account</a>
-        </p>
-        <p class="auth-footer small mb-0">
-            New teacher? <a th:href="@{/register/teacher}">Create a teacher account</a>
+            New here?
+            <a th:href="@{/register}">Create student account</a>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <a th:href="@{/register/teacher}">Create a teacher account</a>
         </p>
     </div>
 </div>
