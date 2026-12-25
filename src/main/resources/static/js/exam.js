@@ -8,6 +8,8 @@
   const pending = new Map();
   let current = 0;
   let saving = false;
+  let flushPromise = null;
+  let submitting = false;
   let submitted = false;
   let deadline = performance.now() + Number(config.expires) - Number(config.serverNow);
 
@@ -26,20 +28,62 @@
     blocks[index].querySelector("h2").focus({ preventScroll: true });
   }
 
+  function answeredCount() {
+    return blocks.filter((block) => block.querySelector(":checked")).length;
+  }
+
+  function updateFooter(answered, total) {
+    const remaining = Math.max(0, total - answered);
+    blocks.forEach((block, i) => {
+      const submitButton = block.querySelector("[data-nav='submit']");
+      const nextButton = block.querySelector("[data-nav='next']");
+      const hint = block.querySelector("[data-submit-hint]");
+      if (!submitButton || !nextButton || !hint) return;
+      const last = i === total - 1;
+      const allAnswered = total > 0 && remaining === 0;
+      submitButton.hidden = !(allAnswered || last);
+      nextButton.hidden = allAnswered || last;
+      submitButton.disabled = allAnswered ? submitted || submitting : true;
+      if (last && !allAnswered) {
+        hint.hidden = false;
+        hint.textContent = remaining + " unanswered";
+      } else {
+        hint.hidden = true;
+        hint.textContent = "";
+      }
+      nextButton.disabled = last;
+    });
+  }
+
   function updateProgress() {
     let count = 0;
     blocks.forEach((block, i) => {
-      const saved = !!block.querySelector(":checked") && !pending.has(block);
-      if (saved) count++;
-      buttons[i].classList.toggle("answered", saved);
+      const chosen = !!block.querySelector(":checked");
+      const saved = chosen && !pending.has(block);
+      if (chosen) count++;
+      buttons[i].classList.toggle("answered", chosen);
       buttons[i].setAttribute(
         "aria-label",
-        "Question " + (i + 1) + (saved ? ", saved" : pending.has(block) ? ", unsaved" : ", unanswered"),
+        "Question " + (i + 1) + (chosen ? (saved ? ", saved" : ", unsaved") : ", unanswered"),
       );
     });
     byId("answeredCount").textContent = count;
     document.querySelector("progress").value = count;
-    byId("openSubmit").disabled = pending.size > 0 || submitted;
+    byId("openSubmit").disabled = pending.size > 0 || submitting || submitted;
+    updateFooter(count, blocks.length);
+  }
+
+  function setBusy(busy) {
+    submitting = busy;
+    document.querySelectorAll("[data-nav='submit']").forEach((button) => {
+      const label = button.querySelector(".submit-label");
+      if (label) label.textContent = busy ? "Submitting…" : "Submit test";
+      button.setAttribute("aria-busy", String(busy));
+      if (busy) button.disabled = true;
+    });
+    byId("openSubmit").disabled = busy || pending.size > 0 || submitted;
+    byId("openSubmit").setAttribute("aria-busy", String(busy));
+    byId("confirmSubmit").disabled = busy || submitted;
   }
 
   // Keep the precise failed write for retry, even if the student has since changed their mind.
@@ -101,21 +145,36 @@
     }
   }
 
+  function startFlush() {
+    if (!flushPromise) {
+      flushPromise = flush().finally(() => {
+        flushPromise = null;
+      });
+    }
+    return flushPromise;
+  }
+
   blocks.forEach((block, i) => {
     buttons[i].onclick = () => show(i);
     block.onchange = (event) => {
+      if (submitting || submitted) return;
       if (!pending.has(block)) pending.set(block, Number(event.target.value));
       updateProgress();
-      flush();
+      startFlush();
     };
     block.querySelectorAll("[data-nav]").forEach((button) => {
+      if (button.dataset.nav === "submit") return;
       button.onclick = () => show(current + (button.dataset.nav === "next" ? 1 : -1));
     });
   });
+  blocks.forEach((block) => {
+    const submitButton = block.querySelector("[data-nav='submit']");
+    if (submitButton) submitButton.onclick = () => submit();
+  });
   byId("reload").onclick = () => location.reload();
-  retry.onclick = flush;
+  retry.onclick = () => startFlush();
   window.addEventListener("online", () => {
-    if (pending.size) flush();
+    if (pending.size) startFlush();
   });
   window.addEventListener("beforeunload", (event) => {
     if (pending.size && !submitted) {
@@ -127,17 +186,28 @@
     if (event.persisted) location.reload();
   });
 
-  function submit() {
-    if (submitted) return;
+  async function submit({ flushFirst = true, force = false } = {}) {
+    if (submitted || (submitting && !force)) return;
+    if (flushFirst && pending.size) {
+      setBusy(true);
+      status("Saving your last answer…");
+      await startFlush();
+      if (submitted) return;
+      if (pending.size) {
+        setBusy(false);
+        updateProgress();
+        status("Your last answer is not saved yet. Retry, then submit again.", "error");
+        return;
+      }
+    }
     submitted = true;
-    byId("confirmSubmit").disabled = true;
-    byId("openSubmit").disabled = true;
-    status("Submitting saved answers…");
+    setBusy(true);
+    status("Submitting…");
     byId("submitForm").submit();
   }
   byId("openSubmit").onclick = () => {
-    if (pending.size || submitted) return;
-    const count = Number(byId("answeredCount").textContent);
+    if (pending.size || submitting || submitted) return;
+    const count = answeredCount();
     byId("modalAnswered").textContent = count;
     byId("modalUnanswered").textContent = blocks.length - count;
     byId("modalWarning").hidden = count === blocks.length;
@@ -146,7 +216,8 @@
   };
   byId("cancelSubmit").onclick = () => modal.close();
   byId("confirmSubmit").onclick = () => {
-    if (!pending.size) submit();
+    modal.close();
+    submit();
   };
 
   function tick() {
@@ -156,7 +227,7 @@
     byId("timerValue").textContent = digits.map((n) => String(n).padStart(2, "0")).join(":");
     byId("timer").classList.toggle("warning", left <= 300 && left > 60);
     byId("timer").classList.toggle("critical", left <= 60);
-    if (!left) submit();
+    if (!left) submit({ flushFirst: false, force: true });
   }
   // Reconcile after sleep without consulting the user's wall clock.
   async function syncTime() {

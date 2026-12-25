@@ -70,9 +70,16 @@
                         Question <span th:text="${iter.count}">1</span> of
                         <span th:text="${view.questions.size()}">1</span>
                     </span>
-                    <button type="button" class="btn btn-primary" data-nav="next" th:disabled="${iter.last}">
-                        Next <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#arrow-right"></use></svg></i>
-                    </button>
+                    <div class="exam-footer-end">
+                        <span class="exam-remaining" data-submit-hint hidden></span>
+                        <button type="button" class="btn btn-success" data-nav="submit" hidden>
+                            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#check2-circle"></use></svg></i>
+                            <span class="submit-label">Submit test</span>
+                        </button>
+                        <button type="button" class="btn btn-primary" data-nav="next" th:disabled="${iter.last}">
+                            Next <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#arrow-right"></use></svg></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 

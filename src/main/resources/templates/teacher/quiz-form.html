@@ -4,7 +4,7 @@
 <body>
 <div th:replace="~{fragments/layout :: navbar}"></div>
 
-<main class="container container-narrow">
+<main class="container container-wide">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
     <div class="page-head">
@@ -21,39 +21,43 @@
         <span>This examination is <strong th:text="${#strings.toLowerCase(quiz.status.name())}">published</strong> and cannot be edited.</span>
     </div>
 
-    <form class="card" th:action="${mode == 'create'} ? @{/teacher/quizzes} : @{/teacher/quizzes/{id}(id=${quiz.id})}"
+    <form class="card exam-form" th:action="${mode == 'create'} ? @{/teacher/quizzes} : @{/teacher/quizzes/{id}(id=${quiz.id})}"
           th:object="${quizRequest}" method="post">
-        <div class="field">
-            <label for="title">Examination title</label>
-            <input type="text" id="title" th:field="*{title}" maxlength="150" required
-                   th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
-                   placeholder="e.g. Data Structures — Midterm">
-            <span class="form-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</span>
-        </div>
+        <div class="exam-form-grid">
+            <div class="exam-form-main">
+                <div class="field">
+                    <label for="title">Examination title</label>
+                    <input type="text" id="title" th:field="*{title}" maxlength="150" required
+                           th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                           placeholder="e.g. Data Structures — Midterm">
+                    <span class="form-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</span>
+                </div>
 
-        <div class="field">
-            <label for="description">Description</label>
-            <textarea id="description" th:field="*{description}" maxlength="2000"
-                      th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
-                      placeholder="What does this examination cover? Students see this before starting."></textarea>
-            <span class="help">Optional. Shown on the instructions page.</span>
-            <span class="form-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</span>
-        </div>
-
-        <div class="form-row">
-            <div class="field">
-                <label for="durationMinutes">Duration (minutes)</label>
-                <input type="number" id="durationMinutes" th:field="*{durationMinutes}" min="1" max="480" required
-                       th:classappend="${#fields.hasErrors('durationMinutes')} ? 'is-invalid'">
-                <span class="help">Between 1 and 480 minutes.</span>
-                <span class="form-error" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}">Error</span>
+                <div class="field">
+                    <label for="description">Description</label>
+                    <textarea id="description" th:field="*{description}" maxlength="2000"
+                              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                              placeholder="What does this examination cover? Students see this before starting."></textarea>
+                    <span class="help">Optional. Shown on the instructions page.</span>
+                    <span class="form-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</span>
+                </div>
             </div>
-            <div class="field">
-                <label for="maxAttempts">Maximum attempts</label>
-                <input type="number" id="maxAttempts" th:field="*{maxAttempts}" min="1" max="10" required
-                       th:classappend="${#fields.hasErrors('maxAttempts')} ? 'is-invalid'">
-                <span class="help">Between 1 and 10 per student.</span>
-                <span class="form-error" th:if="${#fields.hasErrors('maxAttempts')}" th:errors="*{maxAttempts}">Error</span>
+
+            <div class="exam-form-side">
+                <div class="field">
+                    <label for="durationMinutes">Duration (minutes)</label>
+                    <input type="number" id="durationMinutes" th:field="*{durationMinutes}" min="1" max="480" required
+                           th:classappend="${#fields.hasErrors('durationMinutes')} ? 'is-invalid'">
+                    <span class="help">Between 1 and 480 minutes.</span>
+                    <span class="form-error" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}">Error</span>
+                </div>
+                <div class="field">
+                    <label for="maxAttempts">Maximum attempts</label>
+                    <input type="number" id="maxAttempts" th:field="*{maxAttempts}" min="1" max="10" required
+                           th:classappend="${#fields.hasErrors('maxAttempts')} ? 'is-invalid'">
+                    <span class="help">Between 1 and 10 per student.</span>
+                    <span class="form-error" th:if="${#fields.hasErrors('maxAttempts')}" th:errors="*{maxAttempts}">Error</span>
+                </div>
             </div>
         </div>
 
