@@ -1,91 +1,142 @@
 # AssessGate
 
-A Java web application for online engineering exams, with automatic grading on the server.
+AssessGate is a Java web application where teachers publish timed multiple-choice exams and students receive automatically graded results.
 
-![Java 21](https://img.shields.io/badge/Java-21-1E3A8A)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-2563EB)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2B-336791)
-![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3-005F0F)
-![Spring Security](https://img.shields.io/badge/Spring%20Security-6-6DB33F)
-[![GitHub](https://img.shields.io/badge/GitHub-Chinmay0904%2FAssessGate-181717?logo=github)](https://github.com/Chinmay0904/AssessGate)
+## 1. Problem Statement
 
-## What is AssessGate?
+Manual grading takes time, especially when students get several attempts. AssessGate tracks each deadline, keeps submissions separate and applies the same marking rules to everyone.
 
-AssessGate is a Java-based web application for conducting online engineering exams.
-Teachers create timed multiple-choice quizzes, and students take them in the browser.
-The Java backend keeps the exam clock, checks every answer and saves the score in PostgreSQL.
-Scores never come from the browser, so a student cannot change a result with developer tools.
+## 2. What the Project Does
 
-## Tech stack
+- **Teachers** create exams, edit and reorder questions, publish or archive exams, inspect their students’ attempts and manage accounts.
+- **Students** register, browse published exams, resume unfinished work and review their own scores and answers.
 
-| Layer | Technology |
+[View the application screenshots](docs/screenshots/)
+
+## 3. How It Works
+
+**Teacher** · Sign in → Create exam → Add questions → Publish → View results
+
+**Student** · Register or sign in → Select exam → Answer questions → Submit → View result
+
+Teachers preview the answer key before publication. Published questions are locked.
+
+## 4. Technology Stack
+
+| Technology | Why it is used |
 |---|---|
-| Language | **Java 21** |
-| Backend | Spring Boot 3.5, Spring MVC |
-| Security | Spring Security 6 (form login, sessions, CSRF, BCrypt) |
-| Database access | Spring JDBC (`JdbcTemplate`), plain SQL |
-| Database | PostgreSQL 16+ |
-| Views | Thymeleaf, HTML, CSS, JavaScript |
-| Build | Maven (wrapper included) |
-| Tests | JUnit 5, Mockito, Spring Boot Test, MockMvc |
+| Java 21 | Implements the exam rules and scoring |
+| Spring Boot 3.5.16 and Spring MVC | Start the web server and route requests |
+| Spring Security 6 | Handles sessions, login, permissions and CSRF protection |
+| Thymeleaf, HTML and CSS | Render the pages and adapt them to different screens |
+| Vanilla JavaScript | Updates the timer, saves answers and manages navigation |
+| JdbcTemplate | Runs parameterized SQL from Java |
+| PostgreSQL 16 | Stores accounts, exams and results |
+| Flyway | Applies numbered database changes in order |
+| Maven Wrapper | Builds the application and runs tests |
+| Docker Compose | Starts the application and database together |
 
-## Key features
+## 5. Architecture
 
-**Teacher capabilities**
+```text
+Browser → Spring Security → Controller → Service → Repository → PostgreSQL
+Browser ← HTML rendered by Thymeleaf ← Controller
+```
 
-- Create an exam with a title, duration and number of attempts.
-- Add questions with four options and one correct answer.
-- Publish only when the exam passes server-side checks.
-- See every attempt, with marks, percentage and pass/fail.
-- Manage accounts: create teachers or students, reset a password, delete an account.
-- Filter and search the account list.
+Spring Security checks access first. A controller receives a request and calls a service. The service applies the business rules, including ownership checks. A repository reads or writes database rows. Thymeleaf turns the returned data into HTML. Autosave uses a small JSON response so the page stays open.
 
-**Student capabilities**
+## 6. Important Project Logic
 
-- Register, sign in and see only published exams.
-- Start a timed attempt with a server-controlled countdown.
-- Answers save automatically while the exam runs.
-- Submit and get the score at once, with a per-question review.
-- See past results on the dashboard.
+- **Login.** Spring Security checks the password against a BCrypt hash and starts a session. Public registration always creates a student. Teachers can create other teachers.
+- **Publication.** A draft needs at least one question and 10 total marks. Each question needs four options and exactly one correct answer.
+- **Attempts.** Starting an exam locks its database row while the server checks the limit. A repeated start returns the existing active attempt.
+- **Timing.** The stored deadline survives refreshes. A background task grades expired attempts even when the browser closes.
+- **Autosave.** Each choice goes to the server with an answer revision. An older write cannot replace a newer answer. Failed saves can be retried.
+- **Grading.** A correct selection earns the question’s full marks. Wrong and blank answers earn zero. For questions worth 4, 3 and 3 marks, getting the first two right gives 7/10, or 70%. The default pass mark is 40%.
+- **Submission.** The server locks the attempt and saves the grade in one transaction. Repeating the request returns the stored result.
 
-## Screenshots
+## 7. Database
 
-| Landing page | Sign in |
+| Table | What it stores |
 |---|---|
-| ![Landing page](docs/screenshots/landing-page.png) | ![Sign in page](docs/screenshots/login-page.png) |
+| `users` | Names, email addresses, password hashes and roles |
+| `quizzes` | Owner, title, duration, attempt limit and publication status |
+| `questions` | Question text, order and marks |
+| `answer_options` | Choices and the answer key |
+| `exam_attempts` | Student, exam, deadline, status and score |
+| `attempt_answers` | Selected option, revision and marks awarded per question |
 
-| Teacher examinations | Published examinations |
-|---|---|
-| ![Teacher examination list](docs/screenshots/teacher-exams.png) | ![Published examination list](docs/screenshots/published-exams.png) |
+## 8. How to Run Locally
 
-![Administration panel with student performance and accounts](docs/screenshots/admin-panel.png)
+Install Git and start Docker Desktop with Linux containers. Run these PowerShell commands once. Keep the generated development file private.
 
-## Demo login accounts
+```powershell
+git clone https://github.com/Chinmay0904/AssessGate.git
+cd AssessGate
+# Until this branch is merged into main
+git switch improvement/assessgate-ui-quality
+if (!(Test-Path .env.dev)) {
+    (Get-Content .env.example).Replace('change_this_password', [guid]::NewGuid().ToString('N')).Replace('APP_PROFILE=prod','APP_PROFILE=dev').Replace('DB_HOST_PORT=5432','DB_HOST_PORT=55440').Replace('SERVER_PORT=8080','SERVER_PORT=18081') | Set-Content .env.dev
+}
+docker compose -p assessgate-local --env-file .env.dev up --build --wait -d
+```
 
-Demo data loads in the `dev` profile (the default). All demo passwords are hashed with BCrypt.
+Open [AssessGate](http://127.0.0.1:18081). Stop both services without deleting the database with this command.
 
-| Role | Name | Email | Password |
-|---|---|---|---|
-| Teacher | Dr. Rajesh Kulkarni (Computer) | `rajesh.kulkarni@assessgate.edu` | `Teacher@123` |
-| Teacher | Prof. Sneha Deshmukh (IT) | `sneha.deshmukh@assessgate.edu` | `Teacher@123` |
-| Teacher | Dr. Vikram Joshi (EXTC) | `vikram.joshi@assessgate.edu` | `Teacher@123` |
-| Teacher | Prof. Ananya Nair (AI & DS) | `ananya.nair@assessgate.edu` | `Teacher@123` |
-| Student | Demo Student | `student.demo@assessgate.edu` | `Student@123` |
+```powershell
+docker compose -p assessgate-local --env-file .env.dev down
+```
 
-The login page has a **Quick demo access** panel. Click a pill to fill the form.
+**Alternative Maven startup.** Install JDK 21 and set `JAVA_HOME`. With the full stack stopped, run just PostgreSQL in Docker. Press Ctrl+C to stop Java, then use the same Compose stop command.
 
-The source code is at <https://github.com/Chinmay0904/AssessGate>.
+```powershell
+docker compose -p assessgate-local --env-file .env.dev up --wait -d postgres
+$env:DB_USERNAME='assessify_user'
+$env:DB_PASSWORD=((Get-Content .env.dev | Select-String '^DB_PASSWORD=').Line -split '=',2)[1]
+$env:DB_HOST='127.0.0.1'
+$env:DB_PORT='55440'
+$env:SERVER_PORT='18081'
+$env:SERVER_ADDRESS='127.0.0.1'
+$env:SPRING_PROFILES_ACTIVE='dev'
+.\mvnw.cmd spring-boot:run
+```
 
-## How to run locally
+## 9. Demo Login
 
-1. **Install Java 21 and PostgreSQL 16 or newer.**
-2. **Create the database.** Run these commands, then set the password if you change it:
-   ```bash
-   psql -U postgres -c "CREATE DATABASE assessify_db;"
-   export DB_USERNAME=postgres DB_PASSWORD=postgres
-   ```
-3. **Start the application.** Flyway creates the tables and the demo data loads on first run.
-   ```bash
-   ./mvnw spring-boot:run     # Windows: mvnw.cmd spring-boot:run
-   ```
-4. **Open** <http://localhost:8080> and sign in with a demo account above.
+**Local development only.** The `dev` profile seeds these accounts. Keep development and production databases separate. Switching profiles does not remove existing accounts.
+
+| Role | Email | Password |
+|---|---|---|
+| Teacher | rajesh.kulkarni@assessgate.edu | Teacher@123 |
+| Student | student.demo@assessgate.edu | Student@123 |
+
+## 10. How to Test
+
+In a fresh PowerShell window, use JDK 21 and Docker Desktop. Wait for `accepting connections` before running Maven.
+
+```powershell
+docker run --rm -d --name assessgate-test -p 127.0.0.1:55441:5432 -e POSTGRES_DB=assessify_test -e POSTGRES_USER=assessify_user -e POSTGRES_PASSWORD=secret postgres:16-alpine
+docker exec assessgate-test pg_isready -h 127.0.0.1 -U assessify_user -d assessify_test
+$env:TEST_DB_PORT='55441'
+.\mvnw.cmd clean verify
+docker stop assessgate-test
+```
+
+JUnit, Mockito and MockMvc check login, access rules, publication, answer saving, expiry and grading. Testcontainers also checks migrations on a fresh PostgreSQL instance.
+
+## 11. How to Explain This Project in an Interview
+
+“I built AssessGate to reduce the work of marking exams and tracking repeat attempts. It uses Java, Spring Boot and PostgreSQL, with Thymeleaf for the pages. Teachers create questions, assign marks and publish an exam. When a student starts, the server records a deadline and the browser saves each answer as they work. On submission, Java compares the saved choices with the answer key and adds up the marks. I kept the deadline and grading on the server so changing the browser clock cannot extend the exam. A database lock also prevents two submissions from grading the same attempt twice.”
+
+## 12. Quick Revision
+
+- [ ] Purpose — timed exams and automatic marking
+- [ ] Backend — Java and Spring Boot
+- [ ] Frontend — Thymeleaf, CSS and JavaScript
+- [ ] Database — PostgreSQL with Flyway
+- [ ] Authentication — Spring Security, BCrypt and sessions
+- [ ] Architecture — controller → service → repository
+- [ ] Workflow — publish → attempt → submit → review
+- [ ] Grading — earned marks ÷ total marks × 100
+- [ ] Timer — stored deadline and expiry sweep
+- [ ] Startup — `docker compose -p assessgate-local --env-file .env.dev up --build --wait -d`
