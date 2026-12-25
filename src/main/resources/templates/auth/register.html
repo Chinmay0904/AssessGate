@@ -4,8 +4,8 @@
 <body class="auth-page">
 <div th:replace="~{fragments/layout :: navbar}"></div>
 
-<main class="auth-main">
-    <div class="auth-card">
+<main class="auth-main auth-main-register">
+    <div class="auth-card auth-card-register">
         <h1>Create a student account</h1>
         <p class="subtitle">Use your email to take examinations and review results.</p>
         <form th:action="@{/register}" th:object="${registration}"
