@@ -30,14 +30,14 @@ public class StaffAccountRequest {
 
     @NotBlank(message = "Choose a role")
     @Pattern(regexp = "TEACHER|STUDENT", message = "Role must be TEACHER or STUDENT")
-    private String role = "TEACHER";
+    private String role = "STUDENT";
 
     public String getFullName() {
         return fullName;
     }
 
     public void setFullName(String fullName) {
-        this.fullName = fullName;
+        this.fullName = fullName == null ? null : fullName.strip();
     }
 
     public String getEmail() {

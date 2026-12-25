@@ -88,7 +88,7 @@ public class DataSeeder implements ApplicationRunner {
                 .map(existing -> existing.id())
                 .orElseGet(() -> {
                     var created = authService.createAccount(fullName, email, rawPassword, role);
-                    log.info("Seeded {} account: {}", role, email);
+                    log.info("Seeded {} account", role);
                     return created.id();
                 });
     }

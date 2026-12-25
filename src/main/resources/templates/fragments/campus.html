@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:th="http://www.thymeleaf.org" th:fragment="campus"
+     class="campus" viewBox="0 0 600 390" aria-hidden="true" fill="var(--surface)" stroke="currentColor"
+     stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+        <pattern id="shade" width="4" height="4" patternUnits="userSpaceOnUse">
+            <path d="M0 4 4 0" stroke-width=".8"/>
+        </pattern>
+        <g id="window">
+            <path d="M0 0h20v35H0z" fill="currentColor"/>
+            <path d="M3 34V3h16v31" fill="var(--subtle)"/>
+            <path d="M11 4v30M3 13h16M-2 36h24M-2 -3h24"/>
+        </g>
+        <g id="bay">
+            <use href="#window" y="196"/>
+            <use href="#window" y="250"/>
+            <use href="#window" y="305" transform="translate(0 62) scale(1 .8)"/>
+        </g>
+        <g id="column">
+            <path d="M0 214h22v6H0zM2 220h18v5H2zM5 225h12l2 94H3Z"/>
+            <path d="M5 225h6l-1 94H3z" fill="url(#shade)"/>
+            <path d="M14 231v81M2 319h18v6H2zM0 325h22v6H0z"/>
+        </g>
+        <g id="wing">
+            <path d="M56 174 95 141h128v33" fill="var(--subtle)"/>
+            <path d="M56 174 95 141h128v33" fill="url(#shade)"/>
+            <path d="M61 181h163v156H61zM52 174h170v8H52z"/>
+            <path d="M61 185h151M61 240h146M61 244h146M61 294h146M61 298h146"/>
+            <use href="#bay" x="74"/><use href="#bay" x="115"/><use href="#bay" x="156"/>
+        </g>
+        <g id="tree">
+            <path d="M-7 0q-27-2-19-31-12-18 4-35-3-27 15-34 9-25 23 0 16 10 10 31 16 15 4 37 6 30-24 32" fill="var(--subtle)"/>
+            <path d="M-6 0q-26-3-20-31-12-18 4-35-3-27 15-34-16 30 0 53-8 30 1 47" fill="url(#shade)"/>
+            <path d="M0 24v-105M0-17l20-27M0-39l-14-20M0-50l13-19"/>
+        </g>
+    </defs>
+    <circle cx="300" cy="200" r="182" fill="var(--subtle)" stroke="none"/>
+    <path d="M44 119h124m-113-5q8-16 25-9 15-29 40-6 22-5 26 15M425 94h130m-118-5q2-14 22-13 17-29 42-6 19-3 27 19" opacity=".55"/>
+    <path d="M158 67q8-2 14 7 3-9 13-11M195 88q6-3 11 4 2-7 10-8M390 46q8-2 13 6 4-9 14-9" fill="none"/>
+    <use href="#wing"/><use href="#wing" transform="translate(600 0) scale(-1 1)"/>
+    <path d="M300 53V7l36 8-36 10" fill="currentColor"/>
+    <path d="M258 95q5-39 42-48 37 9 42 48" fill="url(#shade)"/>
+    <path d="M279 95q1-32 21-48 20 16 21 48M300 47v48"/>
+    <path d="M257 98h86v64h-86zM250 93h100v7H250zM257 104h86M265 105v45M335 105v45"/>
+    <circle cx="300" cy="127" r="19"/><circle cx="300" cy="127" r="16" stroke-width="1"/>
+    <path d="M300 115v12l9 4" stroke-width="2.5" fill="none"/>
+    <path d="M193 200h214v137H193z" fill="var(--subtle)"/>
+    <path d="M193 214h214v117H193z" fill="url(#shade)"/>
+    <path d="M277 331v-63a23 23 0 0 1 46 0v63" fill="currentColor"/>
+    <path d="M282 331v-62a18 18 0 0 1 36 0v62zM300 251v80M282 271h36" fill="var(--subtle)"/>
+    <use href="#bay" x="228"/><use href="#bay" x="352"/>
+    <use href="#column" x="197"/><use href="#column" x="249"/><use href="#column" x="329"/><use href="#column" x="381"/>
+    <path d="M184 195h232v9H184zM190 204h220v10H190zM171 195l129-55 129 55Z"/>
+    <path d="M201 189l99-42 99 42z" fill="var(--subtle)"/>
+    <path d="M275 170l25-10 25 10-25 10zM285 175v6l15 5 15-5v-6M324 171v10" fill="currentColor"/>
+    <path d="M183 331h234v6H183zM176 337h248v6H176zM169 343h262v6H169z"/>
+    <use href="#tree" transform="translate(96 327) scale(.8)"/><use href="#tree" transform="translate(45 320) scale(1.25)"/>
+    <use href="#tree" transform="translate(542 320) scale(1.2)"/><use href="#tree" transform="translate(494 329) scale(.76)"/>
+    <path d="M8 349h584M28 357h87m35 0h126m44 0h91m21 0h125M82 365h80m47 0h133m36 0h94M232 376h126"/>
+</svg>

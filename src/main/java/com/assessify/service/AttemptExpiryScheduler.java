@@ -31,7 +31,7 @@ public class AttemptExpiryScheduler {
                 log.info("Auto-submitted and graded {} expired attempt(s)", graded);
             }
         } catch (RuntimeException ex) {
-            log.warn("Expiry sweep failed: {}", ex.getMessage());
+            log.warn("Expiry sweep failed: {}", ex.getClass().getSimpleName());
         }
     }
 }

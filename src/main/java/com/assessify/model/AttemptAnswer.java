@@ -13,7 +13,8 @@ public record AttemptAnswer(
         Long selectedOptionId,
         Boolean correct,
         BigDecimal awardedPoints,
-        OffsetDateTime answeredAt
+        OffsetDateTime answeredAt,
+        long revision
 ) {
     public boolean answered() {
         return selectedOptionId != null;

@@ -1,180 +1,51 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Role-based assessment & auto-grading')}"></head>
-<body>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Online examinations')}"></head>
+<body class="landing">
 <div th:replace="~{fragments/layout :: navbar}"></div>
-
-<section class="hero hero-mesh">
-    <div class="hero-glow" aria-hidden="true"></div>
-    <div class="container">
-        <div class="hero-copy">
-            <span class="eyebrow"><i class="bi bi-shield-check"></i> Two roles · One secure platform</span>
-            <h1>Assessments that grade themselves, fairly and instantly.</h1>
-            <p class="lead">
-                AssessGate gives teachers a clean examination builder and gives students a distraction-free,
-                server-timed exam experience. Every score is calculated in PostgreSQL-backed Java code — never
-                in the browser.
-            </p>
-            <div class="hero-actions" sec:authorize="!isAuthenticated()">
-                <a class="btn btn-primary btn-lg" th:href="@{/register}">
-                    <i class="bi bi-person-plus"></i> Create a student account
-                </a>
-                <a class="btn btn-outline btn-lg" th:href="@{/login}">
-                    <i class="bi bi-box-arrow-in-right"></i> Sign in
-                </a>
-            </div>
-            <div class="hero-actions" sec:authorize="isAuthenticated()">
-                <a class="btn btn-primary btn-lg" th:href="@{/dashboard}">
-                    <i class="bi bi-speedometer2"></i> Open my dashboard
-                </a>
-            </div>
-
-            <p class="hero-repo">
-                <a class="hero-repo-link" href="https://github.com/Chinmay0904/AssessGate"
-                   target="_blank" rel="noopener" title="Open the AssessGate source on GitHub">
-                    <i class="bi bi-github"></i> View the source on GitHub
-                </a>
-            </p>
-
-            <div class="stats-strip" th:if="${stats != null}" aria-label="Platform statistics">
-                <div class="stat-chip">
-                    <strong th:text="${stats.publishedExams}">0</strong>
-                    <span>Published exams</span>
-                </div>
-                <div class="stat-chip">
-                    <strong th:text="${stats.questions}">0</strong>
-                    <span>Verified questions</span>
-                </div>
-                <div class="stat-chip">
-                    <strong th:text="${stats.teachers}">0</strong>
-                    <span>Faculty accounts</span>
-                </div>
-                <div class="stat-chip">
-                    <strong th:text="${stats.students}">0</strong>
-                    <span>Students registered</span>
-                </div>
+<main>
+    <section class="hero container">
+        <div>
+            <h1>Online examinations,<br><span>simplified.</span></h1>
+            <p>Create timed assessments, conduct examinations and receive automatically graded results in one secure platform.</p>
+            <div class="row">
+                <a class="btn btn-primary" th:href="@{/login}">Sign in <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#arrow-right"></use></svg></i></a>
+                <a class="btn btn-outline" th:href="@{/register}">Create student account</a>
             </div>
         </div>
+        <div th:replace="~{fragments/campus :: campus}"></div>
+    </section>
+    <section class="features" aria-label="How AssessGate works">
+        <div class="container">
+            <article>
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#journal-plus"></use></svg></i>
+                <h2>Exam creation</h2>
+                <p>Write multiple-choice questions, assign marks and preview the answer key before publishing.</p>
+            </article>
+            <article>
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#stopwatch"></use></svg></i>
+                <h2>Timed assessments</h2>
+                <p>Set a time limit and number of attempts. Students can resume with their saved answers.</p>
+            </article>
+            <article>
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#clipboard-check"></use></svg></i>
+                <h2>Automatic grading</h2>
+                <p>The server checks each answer and calculates the score on submission or when time runs out.</p>
+            </article>
+            <article>
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#bar-chart"></use></svg></i>
+                <h2>Result history</h2>
+                <p>Teachers can inspect submissions. Students can review their marks and answers after each attempt.</p>
+            </article>
+        </div>
+    </section>
+    <div class="platform container" aria-label="Platform totals">
+        <span><strong th:text="${stats.publishedExams}"></strong> <span th:text="${stats.publishedExams == 1 ? 'published exam' : 'published exams'}"></span></span>
+        <span><strong th:text="${stats.questions}"></strong> <span th:text="${stats.questions == 1 ? 'question' : 'questions'}"></span></span>
+        <span><strong th:text="${stats.teachers}"></strong> <span th:text="${stats.teachers == 1 ? 'teacher' : 'teachers'}"></span></span>
+        <span><strong th:text="${stats.students}"></strong> <span th:text="${stats.students == 1 ? 'student' : 'students'}"></span></span>
     </div>
-</section>
-
-<section class="section">
-    <div class="container">
-        <div class="section-head">
-            <h2>Pick your workspace</h2>
-            <p>Both roles share one secure platform. The server decides what each account can reach.</p>
-        </div>
-        <div class="role-grid">
-            <article class="role-card teacher">
-                <div class="role-head">
-                    <span class="role-icon"><i class="bi bi-person-video3"></i></span>
-                    <div>
-                        <h3>Teacher workspace</h3>
-                        <p class="muted mb-0">Author, publish and grade</p>
-                    </div>
-                </div>
-                <ul class="role-list">
-                    <li><i class="bi bi-check2"></i> Build examinations with four-option questions</li>
-                    <li><i class="bi bi-check2"></i> Publish only when every rule passes</li>
-                    <li><i class="bi bi-check2"></i> Read every graded attempt and answer detail</li>
-                    <li><i class="bi bi-check2"></i> Provision accounts and reset passwords</li>
-                </ul>
-                <a class="btn btn-primary btn-block" th:href="@{/login}">Open teacher sign in</a>
-            </article>
-            <article class="role-card student">
-                <div class="role-head">
-                    <span class="role-icon"><i class="bi bi-mortarboard"></i></span>
-                    <div>
-                        <h3>Student workspace</h3>
-                        <p class="muted mb-0">Attempt and review</p>
-                    </div>
-                </div>
-                <ul class="role-list">
-                    <li><i class="bi bi-check2"></i> See published examinations only</li>
-                    <li><i class="bi bi-check2"></i> Answer under a server-enforced clock</li>
-                    <li><i class="bi bi-check2"></i> Receive an instant, immutable result</li>
-                    <li><i class="bi bi-check2"></i> Review every answer against the key</li>
-                </ul>
-                <a class="btn btn-outline btn-block" th:href="@{/register}">Create a student account</a>
-            </article>
-        </div>
-    </div>
-</section>
-
-<section class="section section-muted feature-section">
-    <div class="container">
-        <div class="section-head">
-            <h2>Built for real examinations</h2>
-            <p>Not a mock-up: authentication, authorisation, timing and grading all run on the server.</p>
-        </div>
-        <div class="grid-3">
-            <article class="feature">
-                <div class="icon"><i class="bi bi-people"></i></div>
-                <h3>Strict role separation</h3>
-                <p>Teachers manage their own examinations. Students see published exams only. Every request is
-                    re-authorised on the server, so URLs cannot be guessed.</p>
-            </article>
-            <article class="feature">
-                <div class="icon"><i class="bi bi-clock-history"></i></div>
-                <h3>Timed attempts</h3>
-                <p>The start time and expiry live in the database. Refreshing, or editing JavaScript in the
-                    browser, never adds a second of extra time.</p>
-            </article>
-            <article class="feature">
-                <div class="icon"><i class="bi bi-calculator"></i></div>
-                <h3>Automated grading</h3>
-                <p>Submissions are graded transactionally against the stored answer key. Client-submitted scores
-                    are ignored, and a finalized result cannot be altered.</p>
-            </article>
-            <article class="feature">
-                <div class="icon"><i class="bi bi-database-lock"></i></div>
-                <h3>JDBC and constraints</h3>
-                <p>A normalized six-table schema enforces uniqueness, referential integrity and a single correct
-                    option per question at the database level.</p>
-            </article>
-            <article class="feature">
-                <div class="icon"><i class="bi bi-eye-slash"></i></div>
-                <h3>Answer keys stay hidden</h3>
-                <p>Correct answers are never rendered into the exam page. They appear only after an attempt is
-                    finalised, and only for its owner.</p>
-            </article>
-            <article class="feature">
-                <div class="icon"><i class="bi bi-shield-lock"></i></div>
-                <h3>Secure sessions</h3>
-                <p>BCrypt hashes, session fixation protection, CSRF tokens on every state-changing form and
-                    HttpOnly cookies.</p>
-            </article>
-        </div>
-    </div>
-</section>
-
-<section class="section">
-    <div class="container">
-        <div class="section-head">
-            <h2>How an examination runs</h2>
-            <p>From authoring to a graded result, in three steps.</p>
-        </div>
-        <div class="steps">
-            <div class="step">
-                <h3>Teacher authors</h3>
-                <p class="muted mb-0">Create a draft, add four options per question, mark the correct answer and
-                    assign marks. Publication is blocked until the structure is valid.</p>
-            </div>
-            <div class="step">
-                <h3>Student attempts</h3>
-                <p class="muted mb-0">The student reads the instructions, starts a server-timed attempt and answers
-                    question by question with automatic saving.</p>
-            </div>
-            <div class="step">
-                <h3>Engine grades</h3>
-                <p class="muted mb-0">On submission — or when time expires — the backend awards marks, stores the
-                    score and shows the review with correct answers.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
+</main>
 <div th:replace="~{fragments/layout :: footer}"></div>
-<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

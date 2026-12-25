@@ -62,7 +62,7 @@ class GradingServiceTest {
     }
 
     private static AttemptAnswer answer(long questionId, Long optionId) {
-        return new AttemptAnswer(questionId, 1L, questionId, optionId, null, BigDecimal.ZERO, OffsetDateTime.now());
+        return new AttemptAnswer(questionId, 1L, questionId, optionId, null, BigDecimal.ZERO, OffsetDateTime.now(), 0);
     }
 
     private static ExamAttempt attempt(AttemptStatus status, BigDecimal score, BigDecimal maxScore) {

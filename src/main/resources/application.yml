@@ -2,7 +2,7 @@ spring:
   application:
     name: assessify
   profiles:
-    default: dev
+    default: prod
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:assessify_db}
     username: ${DB_USERNAME:postgres}
@@ -27,6 +27,9 @@ server:
     mime-types: text/html,text/css,application/javascript,application/json,image/svg+xml
     min-response-size: 1024
   error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
     whitelabel:
       enabled: false
   servlet:

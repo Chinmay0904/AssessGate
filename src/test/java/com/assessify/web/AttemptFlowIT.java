@@ -259,4 +259,57 @@ class AttemptFlowIT extends IntegrationTestBase {
                 .andExpect(content().string(containsString("Instructions")))
                 .andExpect(content().string(containsString("Start examination")));
     }
+    @Test
+    void lostAcknowledgementIsSafeAndStaleSelectionsAreRejected() throws Exception {
+        long quiz = publishedQuiz(1, 20);
+        long attempt = startAttempt(quiz);
+        long question = questionIds(quiz).getFirst();
+        long first = optionId(question, 1);
+        long second = optionId(question, 2);
+        attemptService.saveAnswer(attempt, student.id(), question, first, 0);
+        attemptService.saveAnswer(attempt, student.id(), question, first, 0);
+        attemptService.saveAnswer(attempt, student.id(), question, second, 1);
+
+        mockMvc.perform(post("/student/attempts/{id}/answers", attempt).with(asStudent()).with(csrf())
+                        .contentType("application/json")
+                        .content("""
+                                {"questionId":%d,"optionId":%d,"revision":0}
+                                """.formatted(question, first)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value("REJECTED"));
+        var restored = attemptAnswerRepository.find(attempt, question).orElseThrow();
+        assertThat(restored.selectedOptionId()).isEqualTo(second);
+        assertThat(restored.revision()).isEqualTo(2);
+    }
+
+    @Test
+    void timeEndpointIsPrivateAndReturnsZeroAfterSubmission() throws Exception {
+        long id = startAttempt(publishedQuiz(1, 20));
+        mockMvc.perform(get("/student/attempts/{id}/time", id).with(asStudent(newStudent("Other"))))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/student/attempts/{id}/time", id).with(asStudent()))
+                .andExpect(jsonPath("$.remainingMillis").value(org.hamcrest.Matchers.greaterThan(0)));
+        attemptService.submit(id, student.id());
+        mockMvc.perform(get("/student/attempts/{id}/time", id).with(asStudent()))
+                .andExpect(jsonPath("$.remainingMillis").value(0));
+    }
+
+    @Test
+    void personalHistoryIncludesOlderResultsAndPreservesHundredths() throws Exception {
+        long quiz = newQuiz(teacher.id(), "Fractional marks", 10, 6);
+        long question = addQuestion(quiz, 1, "Fractional question", "10.25", 1);
+        publish(quiz);
+        long first = startAttempt(quiz);
+        attemptService.saveAnswer(first, student.id(), question, optionId(question, 1), 0);
+        attemptService.submit(first, student.id());
+        for (int i = 0; i < 5; i++) {
+            attemptService.submit(startAttempt(quiz), student.id());
+        }
+        mockMvc.perform(get("/student/results").with(asStudent()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("10.25 / 10.25")))
+                .andExpect(content().string(containsString("/student/attempts/" + first + "/result")));
+        mockMvc.perform(get("/student/results").with(asStudent(newStudent("Other"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Fractional marks"))));
+    }
 }

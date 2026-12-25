@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <section class="card card-flush" th:fragment="history(results, recent)">
+        <div th:if="${recent}" class="card-head" style="padding:20px 20px 0;margin-bottom:16px">
+            <h2>Recent results</h2>
+            <a th:href="@{/student/results}">View all</a>
+        </div>
+        <div class="table-wrap" th:if="${!results.isEmpty()}">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Examination</th>
+                    <th class="numeric">Attempt</th>
+                    <th>Submitted</th>
+                    <th class="numeric">Score</th>
+                    <th class="numeric">Percentage</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="attempt : ${results}">
+                    <td class="title-cell" th:text="${attempt.quizTitle}">Quiz</td>
+                    <td class="numeric" th:text="${attempt.attemptNumber}">1</td>
+                    <td class="nowrap"
+                        th:text="${attempt.submittedAt != null ? #temporals.format(attempt.submittedAt, 'dd MMM yyyy, HH:mm') : '—'}">—</td>
+                    <td class="numeric"
+                        th:text="${@marks.display(attempt.score) + ' / ' + @marks.display(attempt.maxScore)}">0</td>
+                    <td class="numeric"
+                        th:text="${#numbers.formatDecimal(attempt.percentage(), 1, 1)} + '%'">0%</td>
+                    <td class="text-right">
+                        <a class="btn btn-sm btn-outline"
+                           th:href="@{/student/attempts/{id}/result(id=${attempt.attemptId})}">Result</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty-state" th:if="${results.isEmpty()}">
+            <div class="icon"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#clipboard-check"></use></svg></i></div>
+            <h3>No results yet</h3>
+            <p>Finish an examination to see your automatically graded score here.</p>
+        </div>
+    </section>
+</body>
+</html>

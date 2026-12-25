@@ -14,15 +14,15 @@
         </div>
         <div class="row">
             <a class="btn btn-outline" th:href="@{/teacher/dashboard}">
-                <i class="bi bi-speedometer2"></i> Dashboard
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#speedometer2"></use></svg></i> Dashboard
             </a>
             <a class="btn btn-primary" th:href="@{/teacher/quizzes/new}">
-                <i class="bi bi-plus-lg"></i> New examination
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#plus-lg"></use></svg></i> Create examination
             </a>
         </div>
     </div>
 
-    <div class="grid-3" style="margin-bottom:22px">
+    <div class="grid-3" style="margin-bottom:24px">
         <div class="card">
             <div class="muted">Teachers</div>
             <div style="font-size:2rem;font-weight:700" th:text="${teacherCount}">3</div>
@@ -42,12 +42,10 @@
         </div>
     </div>
 
-    <div class="grid-2" style="margin-bottom:26px">
-        <form class="card" th:action="@{/teacher/admin/users}" th:object="${staffRequest}" method="post"
-              data-single-submit>
+    <div class="grid-2" style="margin-bottom:24px">
+        <form class="card" th:action="@{/teacher/admin/users}" th:object="${staffRequest}" method="post">
             <h2 style="margin-top:0">Create an account</h2>
-            <p class="muted">Passwords are hashed with BCrypt. Nothing is emailed; share the credentials you set
-                here with the person directly.</p>
+            <p class="muted">Teachers can manage accounts and publish examinations. Students can also register themselves.</p>
 
             <div class="field">
                 <label for="fullName">Full name</label>
@@ -86,57 +84,40 @@
 
             <div class="row" style="justify-content:flex-end">
                 <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-person-plus"></i> Create account
+                    <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#person-plus"></use></svg></i> Create account
                 </button>
             </div>
         </form>
 
-        <div class="card">
-            <h2 style="margin-top:0">Who can do what</h2>
-            <ul style="padding-left:18px;margin:0;display:grid;gap:8px">
-                <li><strong>Teachers</strong> sign in at <code>/login</code>, land on
-                    <code>/teacher/dashboard</code>, author and publish examinations, read every attempt of
-                    their own examinations, and create accounts here.</li>
-                <li><strong>Students</strong> register themselves at <code>/register</code> (always a student — the
-                    role cannot be chosen) or are created here, and only ever see published examinations.</li>
-                <li><strong>New teachers</strong> register at <code>/register/teacher</code> or are created with the
-                    form on this page, so the number of teachers is never fixed.</li>
-                <li>There is no separate administrator role: a teacher is the administrator for their
-                    examinations and can provision further teacher accounts here.</li>
-                <li>The role follows the endpoint or the validated role field on this form — a public student
-                    registration can never create a teacher.</li>
-            </ul>
-        </div>
+        <form class="card" data-confirm="Reset this account’s password? The old password will stop working." th:action="@{/teacher/admin/password}"
+              method="post">
+            <h2 style="margin-top:0">Reset a password</h2>
+            <p class="muted">Choose an account and set a new password. Share it directly with the account holder.</p>
+            <div class="form-row">
+                <div class="field">
+                    <label for="userId">Account</label>
+                    <select id="userId" name="userId" required>
+                        <option value="">Choose an account</option>
+                        <option th:each="account : ${accounts}" th:value="${account.id}"
+                                th:text="${account.fullName} + ' — ' + ${account.email} + ' (' + ${account.role.name()} + ')'">Account</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="newPassword">New password</label>
+                    <input type="password" id="newPassword" name="password" minlength="8" maxlength="72" required
+                           placeholder="At least 8 characters">
+                    <span class="help">Must contain a letter and a number.</span>
+                </div>
+            </div>
+            <div class="row" style="justify-content:flex-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#key"></use></svg></i> Set password
+                </button>
+            </div>
+        </form>
     </div>
 
-    <form class="card" style="max-width:640px;margin-bottom:26px" th:action="@{/teacher/admin/password}"
-          method="post" data-single-submit>
-        <h2 style="margin-top:0">Reset a password</h2>
-        <p class="muted">Use this when someone cannot sign in: the new password replaces the old one
-            immediately, and nothing else about the account changes.</p>
-        <div class="form-row">
-            <div class="field">
-                <label for="userId">Account</label>
-                <select id="userId" name="userId" required>
-                    <option th:each="account : ${accounts}" th:value="${account.id}"
-                            th:text="${account.fullName} + ' — ' + ${account.email} + ' (' + ${account.role.name()} + ')'">Account</option>
-                </select>
-            </div>
-            <div class="field">
-                <label for="newPassword">New password</label>
-                <input type="password" id="newPassword" name="password" minlength="8" maxlength="72" required
-                       placeholder="At least 8 characters">
-                <span class="help">Must contain a letter and a number.</span>
-            </div>
-        </div>
-        <div class="row" style="justify-content:flex-end">
-            <button type="submit" class="btn btn-primary">
-                <i class="bi bi-key"></i> Set password
-            </button>
-        </div>
-    </form>
-
-    <div class="card" style="margin-bottom:26px">
+    <div class="card" style="margin-bottom:24px">
         <div class="page-head" style="margin-bottom:12px">
             <div>
                 <h2 style="margin:0">Student performance</h2>
@@ -175,7 +156,7 @@
             </table>
         </div>
         <div class="empty-state" th:if="${studentPerformance.isEmpty()}">
-            <div class="icon"><i class="bi bi-people"></i></div>
+            <div class="icon"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#people"></use></svg></i></div>
             <h3>No students yet</h3>
             <p>Student accounts appear here as soon as they register or are created above.</p>
         </div>
@@ -196,7 +177,7 @@
                 <button type="button" class="filter-pill" data-account-filter="TEACHER">Teachers</button>
                 <button type="button" class="filter-pill" data-account-filter="STUDENT">Students</button>
             </div>
-            <label class="search-field" for="accountSearch">
+            <label class="search-field" for="accountSearch">Search accounts
                 <i class="bi bi-search" aria-hidden="true"></i>
                 <input type="search" id="accountSearch" placeholder="Search by name or email..."
                        autocomplete="off" aria-label="Search accounts by name or email">
@@ -229,14 +210,14 @@
                         <button th:if="${account.id == currentUserId}" type="button"
                                 class="btn btn-sm btn-danger-outline" disabled title="Current user"
                                 aria-label="You cannot delete your own account">
-                            <i class="bi bi-trash3"></i> Delete
+                            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#trash3"></use></svg></i> Delete
                         </button>
                         <form th:unless="${account.id == currentUserId}" class="inline-form"
                               th:action="@{/teacher/admin/accounts/{id}/delete(id=${account.id})}" method="post"
-                              data-confirm="Delete this account? This cannot be undone.">
+                              data-confirm="Delete this account and its student attempts and results? This cannot be undone.">
                             <button type="submit" class="btn btn-sm btn-danger-outline"
                                     th:attr="aria-label=${'Delete account for ' + account.fullName}">
-                                <i class="bi bi-trash3"></i> Delete
+                                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#trash3"></use></svg></i> Delete
                             </button>
                         </form>
                     </td>

@@ -157,7 +157,8 @@ public class AttemptRepository extends JdbcSupport {
                 """, SUMMARY_MAPPER, studentId);
     }
 
-    public List<AttemptSummary> findRecentByStudent(long studentId, int limit) {
+    /** PostgreSQL treats a null LIMIT as unbounded for the full history page. */
+    public List<AttemptSummary> findRecentByStudent(long studentId, Integer limit) {
         return jdbc.query(SUMMARY_SELECT + """
                 WHERE ea.student_id = ? AND ea.status <> 'IN_PROGRESS'
                 ORDER BY ea.submitted_at DESC NULLS LAST, ea.started_at DESC

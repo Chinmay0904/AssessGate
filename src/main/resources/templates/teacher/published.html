@@ -25,14 +25,14 @@
             <h3 th:text="${quiz.title}">Title</h3>
             <p class="desc" th:text="${quiz.description}">Description</p>
             <div class="exam-meta">
-                <span><i class="bi bi-list-ol"></i> <span th:text="${quiz.questionCount}">0</span> questions</span>
-                <span><i class="bi bi-award"></i> <span th:text="${#numbers.formatDecimal(quiz.totalMarks, 1, 1)}">0</span> marks</span>
-                <span><i class="bi bi-clock"></i> <span th:text="${quiz.durationMinutes}">0</span> min</span>
-                <span><i class="bi bi-arrow-repeat"></i> <span th:text="${quiz.maxAttempts}">1</span> attempts</span>
+                <span><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#list-ol"></use></svg></i> <span th:text="${quiz.questionCount}">0</span> questions</span>
+                <span><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#award"></use></svg></i> <span th:text="${@marks.display(quiz.totalMarks)}">0</span> marks</span>
+                <span><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#clock"></use></svg></i> <span th:text="${quiz.durationMinutes}">0</span> min</span>
+                <span><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#arrow-repeat"></use></svg></i> <span th:text="${quiz.maxAttempts}">1</span> attempts</span>
             </div>
             <div class="actions">
                 <a class="btn btn-sm btn-primary" th:href="@{/teacher/quizzes/{id}/attempts(id=${quiz.id})}">
-                    <i class="bi bi-people"></i> Results
+                    <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#people"></use></svg></i> Results
                 </a>
                 <a class="btn btn-sm btn-outline" th:href="@{/teacher/quizzes/{id}/preview(id=${quiz.id})}">Preview</a>
                 <form class="inline-form" th:action="@{/teacher/quizzes/{id}/archive(id=${quiz.id})}" method="post"
@@ -45,7 +45,7 @@
 
     <section class="card" th:if="${quizzes.isEmpty()}">
         <div class="empty-state">
-            <div class="icon"><i class="bi bi-broadcast"></i></div>
+            <div class="icon"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#broadcast"></use></svg></i></div>
             <h3>Nothing published yet</h3>
             <p>A draft becomes visible to students only after you publish it with valid questions.</p>
             <a class="btn btn-primary" th:href="@{/teacher/quizzes}">Go to my examinations</a>

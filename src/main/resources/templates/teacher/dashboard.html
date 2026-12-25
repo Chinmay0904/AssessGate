@@ -10,41 +10,41 @@
     <div class="page-head">
         <div>
             <h1>Teacher dashboard</h1>
-            <p>Welcome back, <span th:text="${user.fullName}">Teacher</span>. Here is the state of your assessments.</p>
+            <p>Welcome back, <span th:text="${user.fullName}">Teacher</span>. </p>
         </div>
         <div class="row">
             <a class="btn btn-outline" th:href="@{/teacher/quizzes}">
-                <i class="bi bi-journals"></i> All examinations
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#journals"></use></svg></i> All examinations
             </a>
             <a class="btn btn-primary" th:href="@{/teacher/quizzes/new}">
-                <i class="bi bi-plus-lg"></i> New examination
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#plus-lg"></use></svg></i> Create examination
             </a>
         </div>
     </div>
 
-    <div class="stat-grid" style="margin-bottom:22px">
+    <div class="stat-grid" style="margin-bottom:24px">
         <div class="stat accent">
-            <div class="label"><i class="bi bi-journal-text"></i> Examinations</div>
+            <div class="label"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#journal-text"></use></svg></i> Examinations</div>
             <div class="value" th:text="${dashboard.totalQuizzes}">0</div>
             <div class="hint">Created by you</div>
         </div>
         <div class="stat good">
-            <div class="label"><i class="bi bi-broadcast"></i> Published</div>
+            <div class="label"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#broadcast"></use></svg></i> Published</div>
             <div class="value" th:text="${dashboard.published}">0</div>
             <div class="hint">Open for attempts</div>
         </div>
         <div class="stat">
-            <div class="label"><i class="bi bi-pencil-square"></i> Drafts</div>
+            <div class="label"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#pencil-square"></use></svg></i> Drafts</div>
             <div class="value" th:text="${dashboard.draft}">0</div>
             <div class="hint">Still editable</div>
         </div>
         <div class="stat warn">
-            <div class="label"><i class="bi bi-archive"></i> Archived</div>
+            <div class="label"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#archive"></use></svg></i> Archived</div>
             <div class="value" th:text="${dashboard.archived}">0</div>
             <div class="hint">Closed, results kept</div>
         </div>
         <div class="stat accent">
-            <div class="label"><i class="bi bi-people"></i> Student attempts</div>
+            <div class="label"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#people"></use></svg></i> Student attempts</div>
             <div class="value" th:text="${dashboard.totalAttempts}">0</div>
             <div class="hint"><span th:text="${dashboard.finalizedAttempts}">0</span> graded</div>
         </div>
@@ -52,7 +52,7 @@
 
     <div class="grid-2">
         <section class="card card-flush">
-            <div class="card-head" style="padding:18px 20px 0;margin-bottom:12px">
+            <div class="card-head" style="padding:20px 20px 0;margin-bottom:16px">
                 <h2>Recent examinations</h2>
                 <a class="small" th:href="@{/teacher/quizzes}">View all</a>
             </div>
@@ -73,7 +73,7 @@
                             <a th:href="@{/teacher/quizzes/{id}/preview(id=${quiz.id})}" th:text="${quiz.title}">Title</a>
                             <div class="small muted">
                                 <span th:text="${quiz.durationMinutes} + ' min'">20 min</span> ·
-                                <span th:text="${quiz.maxAttempts} + ' attempt(s)'">1 attempt</span>
+                                <span th:text="${quiz.maxAttempts == 1 ? '1 attempt' : quiz.maxAttempts + ' attempts'}">1 attempt</span>
                             </div>
                         </td>
                         <td>
@@ -82,7 +82,7 @@
                                   th:text="${#strings.capitalize(#strings.toLowerCase(quiz.status))}">Draft</span>
                         </td>
                         <td class="numeric" th:text="${quiz.questionCount}">0</td>
-                        <td class="numeric" th:text="${#numbers.formatDecimal(quiz.totalMarks, 1, 1)}">0.0</td>
+                        <td class="numeric" th:text="${@marks.display(quiz.totalMarks)}">0.0</td>
                         <td class="text-right">
                             <a class="btn btn-sm btn-outline" th:href="@{/teacher/quizzes/{id}/attempts(id=${quiz.id})}">
                                 Results
@@ -93,7 +93,7 @@
                 </table>
             </div>
             <div class="empty-state" th:if="${dashboard.recentQuizzes.isEmpty()}">
-                <div class="icon"><i class="bi bi-journal-plus"></i></div>
+                <div class="icon"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#journal-plus"></use></svg></i></div>
                 <h3>No examinations yet</h3>
                 <p>Create your first examination, add questions, then publish it for your students.</p>
                 <a class="btn btn-primary" th:href="@{/teacher/quizzes/new}">Create an examination</a>
@@ -101,7 +101,7 @@
         </section>
 
         <section class="card card-flush">
-            <div class="card-head" style="padding:18px 20px 0;margin-bottom:12px">
+            <div class="card-head" style="padding:20px 20px 0;margin-bottom:16px">
                 <h2>Recent student activity</h2>
             </div>
             <div class="table-wrap" th:if="${!dashboard.recentAttempts.isEmpty()}">
@@ -129,7 +129,7 @@
                         </td>
                         <td class="numeric">
                             <span th:if="${attempt.status.name() != 'IN_PROGRESS'}"
-                                  th:text="${#numbers.formatDecimal(attempt.score, 1, 1) + ' / ' + #numbers.formatDecimal(attempt.maxScore, 1, 1)}">0 / 0</span>
+                                  th:text="${@marks.display(attempt.score) + ' / ' + @marks.display(attempt.maxScore)}">0 / 0</span>
                             <span th:if="${attempt.status.name() == 'IN_PROGRESS'}" class="muted">—</span>
                         </td>
                         <td class="text-right">
@@ -142,7 +142,7 @@
                 </table>
             </div>
             <div class="empty-state" th:if="${dashboard.recentAttempts.isEmpty()}">
-                <div class="icon"><i class="bi bi-inbox"></i></div>
+                <div class="icon"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#inbox"></use></svg></i></div>
                 <h3>No attempts yet</h3>
                 <p>Once students start your published examinations their activity appears here.</p>
             </div>

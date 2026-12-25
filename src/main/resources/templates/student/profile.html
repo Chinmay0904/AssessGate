@@ -26,7 +26,7 @@
             </span>
         </div>
 
-        <form th:action="@{/student/profile}" th:object="${profileRequest}" method="post" data-single-submit>
+        <form th:action="@{/student/profile}" th:object="${profileRequest}" method="post">
             <div class="field">
                 <label for="fullName">Full name</label>
                 <input type="text" id="fullName" th:field="*{fullName}" maxlength="120" required
@@ -40,7 +40,7 @@
                 <span class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</span>
             </div>
             <button type="submit" class="btn btn-primary">
-                <i class="bi bi-check2"></i> Save details
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#check2"></use></svg></i> Save details
             </button>
         </form>
     </section>
@@ -49,12 +49,12 @@
         <div class="card-head">
             <div>
                 <h2>Change password</h2>
-                <p>Passwords are stored only as BCrypt hashes.</p>
+                <p>Sign in again with your new password after saving.</p>
             </div>
         </div>
 
-        <form th:action="@{/student/profile/password}" th:object="${passwordRequest}" method="post"
-              data-single-submit>
+        <form th:action="@{/student/profile/password}" th:object="${passwordRequest}" method="post">
+            <div class="alert alert-danger" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></div>
             <div class="field">
                 <label for="currentPassword">Current password</label>
                 <input type="password" id="currentPassword" th:field="*{currentPassword}"
@@ -83,7 +83,7 @@
                 </div>
             </div>
             <button type="submit" class="btn btn-outline">
-                <i class="bi bi-shield-lock"></i> Update password
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#shield-lock"></use></svg></i> Update password
             </button>
         </form>
     </section>

@@ -124,16 +124,16 @@ public class AttemptService {
     /**
      * Background sweep for attempts nobody came back to.
      */
-    @Transactional
     public int expireDueAttempts(int limit) {
         List<Long> due = attemptRepository.findExpiredIds(OffsetDateTime.now(), limit);
         int graded = 0;
         for (Long attemptId : due) {
             try {
-                gradingService.grade(attemptId, AttemptStatus.EXPIRED);
-                graded++;
+                if (gradingService.grade(attemptId, AttemptStatus.EXPIRED).newlyFinalized()) {
+                    graded++;
+                }
             } catch (RuntimeException ex) {
-                log.warn("Could not expire attempt {}: {}", attemptId, ex.getMessage());
+                log.warn("Could not expire attempt {} ({})", attemptId, ex.getClass().getSimpleName());
             }
         }
         return graded;
@@ -157,7 +157,9 @@ public class AttemptService {
         }
 
         Map<Long, Long> savedAnswers = new LinkedHashMap<>();
+        Map<Long, Long> revisions = new LinkedHashMap<>();
         for (AttemptAnswer answer : attemptAnswerRepository.findByAttempt(attempt.id())) {
+            revisions.put(answer.questionId(), answer.revision());
             if (answer.selectedOptionId() != null) {
                 savedAnswers.put(answer.questionId(), answer.selectedOptionId());
             }
@@ -168,6 +170,7 @@ public class AttemptService {
                 quiz,
                 examQuestions,
                 savedAnswers,
+                revisions,
                 attempt.remainingSeconds(OffsetDateTime.now()),
                 savedAnswers.size(),
                 questionRepository.totalPoints(attempt.quizId()));
@@ -178,7 +181,8 @@ public class AttemptService {
      * by the grading engine.
      */
     @Transactional
-    public AnswerSaveResponse saveAnswer(long attemptId, long studentId, long questionId, Long optionId) {
+    public AnswerSaveResponse saveAnswer(long attemptId, long studentId, long questionId, Long optionId,
+                                         long revision) {
         ExamAttempt attempt = attemptRepository.findByIdForUpdate(attemptId)
                 .orElseThrow(() -> ResourceNotFoundException.of("Attempt", attemptId));
 
@@ -208,7 +212,16 @@ public class AttemptService {
             }
         }
 
-        attemptAnswerRepository.saveSelection(attemptId, question.id(), optionId);
+        // The attempt lock also serializes this check with grading and writes from other tabs.
+        var previous = attemptAnswerRepository.find(attemptId, questionId);
+        long current = previous.map(AttemptAnswer::revision).orElse(0L);
+        if (revision == current) {
+            attemptAnswerRepository.saveSelection(attemptId, question.id(), optionId);
+        } else if (revision != current - 1 || previous.isEmpty()
+                || !java.util.Objects.equals(previous.get().selectedOptionId(), optionId)) {
+            // A retry after a lost acknowledgement is safe only for the very same write.
+            throw new BusinessException("Answer changed elsewhere. Reload to review the saved answer.");
+        }
 
         return new AnswerSaveResponse(
                 attemptAnswerRepository.countAnswered(attemptId),

@@ -1,5 +1,6 @@
 package com.assessify.service;
 
+import com.assessify.dto.AttemptSummary;
 import com.assessify.dto.QuizSummary;
 import com.assessify.dto.StudentDashboard;
 import com.assessify.exception.ResourceNotFoundException;
@@ -31,9 +32,15 @@ public class StudentService {
     }
 
     @Transactional(readOnly = true)
+    public List<AttemptSummary> results(long studentId) {
+        return attemptRepository.findRecentByStudent(studentId, null);
+    }
+
+    @Transactional(readOnly = true)
     public StudentDashboard dashboard(long studentId) {
         return new StudentDashboard(
-                quizRepository.findPublishedForStudent(studentId),
+                quizRepository.findPublishedForStudent(studentId).stream()
+                        .filter(exam -> exam.attemptable() || exam.activeAttemptId() != null).toList(),
                 attemptRepository.findActiveSummariesByStudent(studentId),
                 attemptRepository.findRecentByStudent(studentId, 5));
     }

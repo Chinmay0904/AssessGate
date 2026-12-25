@@ -161,7 +161,7 @@ public class QuestionService {
     }
 
     /**
-     * Swaps a question with its neighbour. Positions are moved to negative values first so the
+     * Swaps a question with its neighbour. Positions are moved above the current range first so the
      * (quiz_id, position) unique constraint is never violated mid-update.
      */
     @Transactional
@@ -199,7 +199,7 @@ public class QuestionService {
     }
 
     private Quiz requireEditableQuiz(long quizId, long teacherId) {
-        Quiz quiz = quizRepository.findById(quizId)
+        Quiz quiz = quizRepository.findByIdForUpdate(quizId)
                 .orElseThrow(() -> ResourceNotFoundException.of("Examination", quizId));
         if (quiz.teacherId() != teacherId) {
             throw UnauthorizedAccessException.notOwner("examination");

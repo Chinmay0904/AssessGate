@@ -48,7 +48,7 @@
                     <td class="nowrap"
                         th:text="${attempt.submittedAt != null ? #temporals.format(attempt.submittedAt, 'dd MMM yyyy, HH:mm') : '—'}">—</td>
                     <td class="numeric"
-                        th:text="${attempt.score != null ? #numbers.formatDecimal(attempt.score, 1, 1) + ' / ' + #numbers.formatDecimal(attempt.maxScore, 1, 1) : '—'}">—</td>
+                        th:text="${attempt.score != null ? @marks.display(attempt.score) + ' / ' + @marks.display(attempt.maxScore) : '—'}">—</td>
                     <td class="numeric"
                         th:text="${attempt.percentage() != null ? #numbers.formatDecimal(attempt.percentage(), 1, 1) + '%' : '—'}">—</td>
                     <td>
@@ -71,7 +71,7 @@
 
     <section class="card" th:if="${attempts.items.isEmpty()}">
         <div class="empty-state">
-            <div class="icon"><i class="bi bi-people"></i></div>
+            <div class="icon"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#people"></use></svg></i></div>
             <h3>No student attempts yet</h3>
             <p>Attempts appear here as soon as a student starts this examination.</p>
             <a class="btn btn-primary" th:href="@{/teacher/quizzes/{id}/preview(id=${quiz.id})}">Open preview</a>

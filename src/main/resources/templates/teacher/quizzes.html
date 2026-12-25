@@ -13,7 +13,7 @@
             <p>Draft, publish and archive your assessments. Archived examinations keep their history.</p>
         </div>
         <a class="btn btn-primary" th:href="@{/teacher/quizzes/new}">
-            <i class="bi bi-plus-lg"></i> New examination
+            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#plus-lg"></use></svg></i> Create examination
         </a>
     </div>
 
@@ -35,16 +35,6 @@
                 <tr th:each="quiz : ${quizzes}">
                     <td class="title-cell">
                         <a th:href="@{/teacher/quizzes/{id}/preview(id=${quiz.id})}" th:text="${quiz.title}">Title</a>
-                        <div class="row" style="gap:8px;margin:4px 0">
-                            <span class="branch-badge"
-                                  th:classappend="${'branch-' + @subjectBadge.tone(quiz.title)}">
-                                <span class="branch-code" th:text="${@subjectBadge.code(quiz.title)}">COMP</span>
-                            </span>
-                            <span class="pill"><i class="bi bi-list-ol"></i>
-                                <span th:text="${quiz.questionCount} + ' Questions'">10 Questions</span></span>
-                            <span class="pill"><i class="bi bi-clock"></i>
-                                <span th:text="${quiz.durationMinutes} + ' Mins'">25 Mins</span></span>
-                        </div>
                         <div class="small muted" th:text="${#strings.abbreviate(quiz.description, 80)}">Description</div>
                     </td>
                     <td>
@@ -53,13 +43,13 @@
                               th:text="${quiz.status}">DRAFT</span>
                     </td>
                     <td class="numeric" th:text="${quiz.questionCount}">0</td>
-                    <td class="numeric" th:text="${#numbers.formatDecimal(quiz.totalMarks, 1, 1)}">0.0</td>
+                    <td class="numeric" th:text="${@marks.display(quiz.totalMarks)}">0.0</td>
                     <td class="numeric" th:text="${quiz.durationMinutes} + ' min'">20 min</td>
                     <td class="numeric" th:text="${quiz.maxAttempts}">1</td>
                     <td>
                         <div class="row" style="justify-content:flex-end;gap:6px">
                             <a class="btn btn-sm btn-outline" th:href="@{/teacher/quizzes/{id}/questions(id=${quiz.id})}">
-                                <i class="bi bi-list-check"></i> Questions
+                                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#list-check"></use></svg></i> Questions
                             </a>
                             <a class="btn btn-sm btn-ghost" th:href="@{/teacher/quizzes/{id}/preview(id=${quiz.id})}">
                                 Preview
@@ -98,7 +88,7 @@
 
     <section class="card" th:if="${quizzes.isEmpty()}">
         <div class="empty-state">
-            <div class="icon"><i class="bi bi-journal-plus"></i></div>
+            <div class="icon"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#journal-plus"></use></svg></i></div>
             <h3>No examinations yet</h3>
             <p>Start with a title, a duration and a question set. You can save it as a draft and publish later.</p>
             <a class="btn btn-primary" th:href="@{/teacher/quizzes/new}">Create your first examination</a>

@@ -24,7 +24,8 @@ public class AttemptAnswerRepository extends JdbcSupport {
             (Long) rs.getObject("selected_option_id", Long.class),
             (Boolean) rs.getObject("is_correct", Boolean.class),
             rs.getBigDecimal("awarded_points"),
-            rs.getObject("answered_at", OffsetDateTime.class)
+            rs.getObject("answered_at", OffsetDateTime.class),
+            rs.getLong("revision")
     );
 
     public AttemptAnswerRepository(JdbcTemplate jdbc) {
@@ -43,10 +44,11 @@ public class AttemptAnswerRepository extends JdbcSupport {
 
     public void saveSelection(long attemptId, long questionId, Long optionId) {
         jdbc.update("""
-                INSERT INTO attempt_answers (attempt_id, question_id, selected_option_id)
-                VALUES (?, ?, ?)
+                INSERT INTO attempt_answers (attempt_id, question_id, selected_option_id, revision)
+                VALUES (?, ?, ?, 1)
                 ON CONFLICT (attempt_id, question_id)
-                DO UPDATE SET selected_option_id = EXCLUDED.selected_option_id, answered_at = now()
+                DO UPDATE SET selected_option_id = EXCLUDED.selected_option_id, answered_at = now(),
+                              revision = attempt_answers.revision + 1
                 """, attemptId, questionId, optionId);
     }
 
