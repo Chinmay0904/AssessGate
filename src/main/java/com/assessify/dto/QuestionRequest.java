@@ -49,7 +49,7 @@ public class QuestionRequest {
     private Integer correctOption;
 
     public List<String> optionTexts() {
-        return List.of(option1, option2, option3, option4);
+        return java.util.Arrays.asList(option1, option2, option3, option4);
     }
 
     public String getQuestionText() {
@@ -57,7 +57,7 @@ public class QuestionRequest {
     }
 
     public void setQuestionText(String questionText) {
-        this.questionText = questionText;
+        this.questionText = questionText == null ? null : questionText.strip();
     }
 
     public BigDecimal getPoints() {

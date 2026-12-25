@@ -30,15 +30,15 @@
             <h3 th:text="${exam.title}">Title</h3>
             <p class="desc" th:text="${exam.description}">Description</p>
             <div class="exam-pills">
-                <span class="pill"><i class="bi bi-list-ol"></i>
+                <span class="pill"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#list-ol"></use></svg></i>
                     <span th:text="${exam.questionCount} + ' Questions'">10 Questions</span></span>
-                <span class="pill"><i class="bi bi-clock"></i>
+                <span class="pill"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#clock"></use></svg></i>
                     <span th:text="${exam.durationMinutes} + ' Mins'">25 Mins</span></span>
-                <span class="pill"><i class="bi bi-award"></i>
-                    <span th:text="${#numbers.formatDecimal(exam.totalMarks, 1, 0)} + ' Marks'">10 Marks</span></span>
+                <span class="pill"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#award"></use></svg></i>
+                    <span th:text="${@marks.display(exam.totalMarks)} + ' Marks'">10 Marks</span></span>
             </div>
             <p class="exam-author">
-                <i class="bi bi-person-video3"></i>
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#person-video3"></use></svg></i>
                 <span th:text="${exam.teacherName}">Teacher</span>
                 <span class="muted">·</span>
                 <span th:text="${exam.attemptsRemaining()} + ' of ' + ${exam.maxAttempts} + ' attempts left'">1 of 3 left</span>
@@ -46,7 +46,7 @@
             <div class="actions">
                 <a class="btn btn-sm btn-primary" th:if="${exam.activeAttemptId != null}"
                    th:href="@{/student/attempts/{id}(id=${exam.activeAttemptId})}">
-                    <i class="bi bi-play-fill"></i> Resume attempt
+                    <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#play-fill"></use></svg></i> Resume attempt
                 </a>
                 <a class="btn btn-sm btn-primary" th:if="${exam.activeAttemptId == null and exam.attemptsRemaining() > 0}"
                    th:href="@{/student/exams/{id}/instructions(id=${exam.id})}">
@@ -61,7 +61,7 @@
 
     <section class="card" th:if="${exams.isEmpty()}">
         <div class="empty-state">
-            <div class="icon"><i class="bi bi-journal-x"></i></div>
+            <div class="icon"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#journal-x"></use></svg></i></div>
             <h3>No examinations available</h3>
             <p>Your teachers have not published any assessment yet, or you have used all attempts.</p>
             <a class="btn btn-primary" th:href="@{/student/dashboard}">Back to dashboard</a>

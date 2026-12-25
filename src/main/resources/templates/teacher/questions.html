@@ -16,27 +16,27 @@
                       th:text="${#strings.capitalize(#strings.toLowerCase(quiz.status))}">Draft</span>
                 <span class="small muted" style="margin-left:8px">
                     <span th:text="${questions.size()}">0</span> questions ·
-                    <span th:text="${#numbers.formatDecimal(totalMarks, 1, 1)}">0</span> total marks ·
+                    <span th:text="${@marks.display(totalMarks)}">0</span> total marks ·
                     <span th:text="${quiz.durationMinutes}">0</span> minutes
                 </span>
             </p>
         </div>
         <div class="row">
             <a class="btn btn-outline" th:href="@{/teacher/quizzes/{id}/preview(id=${quiz.id})}">
-                <i class="bi bi-eye"></i> Preview
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#eye"></use></svg></i> Preview
             </a>
             <form class="inline-form" th:if="${quiz.status.name() == 'DRAFT'}"
                   th:action="@{/teacher/quizzes/{id}/publish(id=${quiz.id})}" method="post"
                   data-confirm="Publish this examination? Once published it can no longer be edited.">
                 <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-send-check"></i> Publish examination
+                    <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#send-check"></use></svg></i> Publish examination
                 </button>
             </form>
         </div>
     </div>
 
     <div class="alert alert-warn" th:if="${quiz.status.name() == 'DRAFT' and !publishProblems.isEmpty()}">
-        <i class="bi bi-exclamation-triangle-fill"></i>
+        <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#exclamation-triangle-fill"></use></svg></i>
         <div>
             <strong>This examination is not ready to publish:</strong>
             <ul>
@@ -45,13 +45,13 @@
         </div>
     </div>
     <div class="alert alert-info" th:if="${quiz.status.name() != 'DRAFT'}">
-        <i class="bi bi-lock"></i>
+        <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#lock"></use></svg></i>
         <span>Questions of a <strong th:text="${#strings.toLowerCase(quiz.status)}">published</strong>
             examination are read-only so student results stay comparable.</span>
     </div>
 
     <!-- add question -->
-    <section class="card" style="margin-bottom:22px" th:if="${quiz.status.name() == 'DRAFT'}">
+    <section class="card" style="margin-bottom:24px" th:if="${quiz.status.name() == 'DRAFT' and editQuestionId == null}">
         <div class="card-head">
             <div>
                 <h2>Add a question</h2>
@@ -61,7 +61,7 @@
         </div>
 
         <form th:action="@{/teacher/quizzes/{id}/questions(id=${quiz.id})}" th:object="${questionRequest}"
-              method="post" data-single-submit>
+              method="post">
             <div class="field">
                 <label for="questionText">Question</label>
                 <textarea id="questionText" th:field="*{questionText}" maxlength="1000" required
@@ -73,13 +73,13 @@
             <div class="form-row">
                 <div class="field">
                     <label for="points">Marks for this question</label>
-                    <input type="number" id="points" th:field="*{points}" step="0.5" min="0.5" max="100" required
+                    <input type="number" id="points" th:field="*{points}" step="0.01" min="0.5" max="100" required
                            th:classappend="${#fields.hasErrors('points')} ? 'is-invalid'">
                     <span class="form-error" th:if="${#fields.hasErrors('points')}" th:errors="*{points}">Error</span>
                 </div>
                 <div class="field">
-                    <label>Correct option</label>
-                    <div class="row" style="gap:14px">
+                    <span class="field-label">Correct option</span>
+                    <div class="row" role="radiogroup" aria-label="Correct option">
                         <label class="radio-card" style="flex:1" th:each="letter, iter : ${ {'A','B','C','D'} }">
                             <input type="radio" th:field="*{correctOption}" th:value="${iter.index + 1}" required>
                             <span th:text="${letter}">A</span>
@@ -117,7 +117,7 @@
             </div>
 
             <div class="row" style="justify-content:flex-end">
-                <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add question</button>
+                <button type="submit" class="btn btn-primary"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#plus-lg"></use></svg></i> Add question</button>
             </div>
         </form>
     </section>
@@ -131,7 +131,7 @@
                     <div>
                         <h3 style="margin:0" th:text="${question.questionText}">Question</h3>
                         <p class="small muted" style="margin:4px 0 0">
-                            <span th:text="${#numbers.formatDecimal(question.points, 1, 1)}">0</span> marks
+                            <span th:text="${@marks.display(question.points)}">0</span> marks
                         </p>
                     </div>
                 </div>
@@ -140,18 +140,18 @@
                           method="post">
                         <input type="hidden" name="direction" value="up">
                         <button type="submit" class="btn btn-sm btn-ghost" th:disabled="${iter.first}"
-                                title="Move up" aria-label="Move question up"><i class="bi bi-arrow-up"></i></button>
+                                title="Move up" aria-label="Move question up"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#arrow-up"></use></svg></i></button>
                     </form>
                     <form class="inline-form" th:action="@{/teacher/quizzes/{id}/questions/{qid}/move(id=${quiz.id},qid=${question.id})}"
                           method="post">
                         <input type="hidden" name="direction" value="down">
                         <button type="submit" class="btn btn-sm btn-ghost" th:disabled="${iter.last}"
-                                title="Move down" aria-label="Move question down"><i class="bi bi-arrow-down"></i></button>
+                                title="Move down" aria-label="Move question down"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#arrow-down"></use></svg></i></button>
                     </form>
                     <form class="inline-form" th:action="@{/teacher/quizzes/{id}/questions/{qid}/delete(id=${quiz.id},qid=${question.id})}"
                           method="post" data-confirm="Delete this question permanently?">
                         <button type="submit" class="btn btn-sm btn-danger-outline">
-                            <i class="bi bi-trash"></i> Delete
+                            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#trash"></use></svg></i> Delete
                         </button>
                     </form>
                 </div>
@@ -160,53 +160,56 @@
             <ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">
                 <li th:each="option : ${question.options}"
                     style="display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--border);border-radius:8px"
-                    th:styleappend="${option.correct} ? 'border-color:#BBF7D0;background:var(--success-soft)'">
+                    th:styleappend="${option.correct} ? 'border-color:var(--success);background:var(--success-soft)'">
                     <span class="mono small muted" th:text="${option.letter()}">A</span>
                     <span th:text="${option.optionText}">Option</span>
                     <span class="badge badge-success" style="margin-left:auto" th:if="${option.correct}">
-                        <i class="bi bi-check2"></i> Correct
+                        <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#check2"></use></svg></i> Correct
                     </span>
                 </li>
             </ul>
 
             <details class="mt-3" th:if="${quiz.status.name() == 'DRAFT'}"
-                     th:attr="open=${editQuestionId != null and editQuestionId == question.id}">
+                     th:with="editing=${editQuestionId != null and editQuestionId == question.id}" th:attr="open=${editing ? 'open' : null}">
                 <summary class="small" style="cursor:pointer;color:var(--primary);font-weight:600">
                     Edit this question
                 </summary>
                 <form class="mt-3" th:action="@{/teacher/quizzes/{id}/questions/{qid}(id=${quiz.id},qid=${question.id})}"
-                      method="post" data-single-submit>
+                      method="post">
+                    <div th:if="${editQuestionId == question.id}" th:object="${questionRequest}" role="alert" class="alert alert-danger">
+                        <ul><li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li></ul>
+                    </div>
                     <div class="field">
                         <label th:for="'qtext' + ${question.id}">Question</label>
                         <textarea th:id="'qtext' + ${question.id}" name="questionText" maxlength="1000"
-                                  required th:text="${question.questionText}"></textarea>
+                                  required th:text="${editing ? questionRequest.questionText : question.questionText}"></textarea>
                     </div>
                     <div class="field">
                         <label th:for="'qpoints' + ${question.id}">Marks</label>
-                        <input type="number" th:id="'qpoints' + ${question.id}" name="points" step="0.5"
-                               min="0.5" max="100" required th:value="${question.points}">
+                        <input type="number" th:id="'qpoints' + ${question.id}" name="points" step="0.01"
+                               min="0.5" max="100" required th:value="${editing ? questionRequest.points : question.points}">
                     </div>
                     <div class="form-row">
                         <div class="field" th:each="option : ${question.options}">
                             <label th:for="'opt' + ${option.id}" th:text="'Option ' + ${option.letter()}">Option</label>
                             <input type="text" th:id="'opt' + ${option.id}"
                                    th:name="'option' + ${option.position}" maxlength="500"
-                                   required th:value="${option.optionText}">
+                                   required th:value="${editing ? questionRequest.optionTexts()[option.position - 1] : option.optionText}">
                         </div>
                     </div>
                     <div class="field">
-                        <label>Correct option</label>
-                        <div class="row" style="gap:14px">
+                        <span class="field-label">Correct option</span>
+                        <div class="row" role="radiogroup" aria-label="Correct option">
                             <label class="radio-card" style="flex:1" th:each="option : ${question.options}">
                                 <input type="radio" name="correctOption" th:value="${option.position}"
-                                       th:checked="${option.correct}" required>
+                                       th:checked="${editing ? questionRequest.correctOption == option.position : option.correct}" required>
                                 <span th:text="${option.letter()}">A</span>
                             </label>
                         </div>
                     </div>
                     <div class="row" style="justify-content:flex-end">
                         <button type="submit" class="btn btn-primary btn-sm">
-                            <i class="bi bi-check2"></i> Save question
+                            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#check2"></use></svg></i> Save question
                         </button>
                     </div>
                 </form>
@@ -216,7 +219,7 @@
 
     <section class="card" th:if="${questions.isEmpty()}">
         <div class="empty-state">
-            <div class="icon"><i class="bi bi-list-check"></i></div>
+            <div class="icon"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#list-check"></use></svg></i></div>
             <h3>No questions yet</h3>
             <p>Add at least one question with four options and one correct answer to publish this examination.</p>
         </div>
@@ -224,7 +227,7 @@
 
     <div class="row mt-3">
         <a class="btn btn-ghost" th:href="@{/teacher/quizzes}">
-            <i class="bi bi-arrow-left"></i> Back to my examinations
+            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#arrow-left"></use></svg></i> Back to my examinations
         </a>
     </div>
 </main>

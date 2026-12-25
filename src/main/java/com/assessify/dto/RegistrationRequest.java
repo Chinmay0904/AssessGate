@@ -34,7 +34,7 @@ public class RegistrationRequest {
     }
 
     public void setFullName(String fullName) {
-        this.fullName = fullName;
+        this.fullName = fullName == null ? null : fullName.strip();
     }
 
     public String getEmail() {

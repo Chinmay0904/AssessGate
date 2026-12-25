@@ -91,7 +91,8 @@ public class GradingService {
         }
 
         int updated = attemptRepository.finalizeAttempt(
-                attempt.id(), status, OffsetDateTime.now(), awardedTotal, maxTotal);
+                attempt.id(), status, status == AttemptStatus.EXPIRED ? attempt.expiresAt() : OffsetDateTime.now(),
+                awardedTotal, maxTotal);
 
         if (updated == 0) {
             // Another transaction finalized first: return what is stored, never recompute on top of it.
@@ -100,7 +101,7 @@ public class GradingService {
             return new GradingOutcome(fresh.id(), fresh.status(), fresh.score(), fresh.maxScore(), false);
         }
 
-        log.info("Attempt {} finalized as {} with score {}/{}", attempt.id(), status, awardedTotal, maxTotal);
+        log.info("Attempt {} finalized as {}", attempt.id(), status);
         return new GradingOutcome(attempt.id(), status, awardedTotal, maxTotal, true);
     }
 

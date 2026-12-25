@@ -16,6 +16,7 @@ public record ExamView(
         Quiz quiz,
         List<ExamQuestion> questions,
         Map<Long, Long> savedAnswers,
+        Map<Long, Long> revisions,
         long remainingSeconds,
         int answeredCount,
         BigDecimal totalMarks

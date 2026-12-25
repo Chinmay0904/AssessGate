@@ -143,7 +143,7 @@ class QuestionServiceTest {
     @Test
     @DisplayName("questions cannot be added to a published examination")
     void cannotAddQuestionToPublishedQuiz() {
-        when(quizRepository.findById(1L)).thenReturn(Optional.of(quiz(1L, 5L, QuizStatus.PUBLISHED)));
+        when(quizRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(quiz(1L, 5L, QuizStatus.PUBLISHED)));
 
         assertThatThrownBy(() -> questionService.addQuestion(5L, 1L, request()))
                 .isInstanceOf(BusinessException.class)
@@ -154,7 +154,7 @@ class QuestionServiceTest {
     @Test
     @DisplayName("a teacher cannot add questions to another teacher's examination")
     void cannotAddQuestionToForeignQuiz() {
-        when(quizRepository.findById(1L)).thenReturn(Optional.of(quiz(1L, 99L, QuizStatus.DRAFT)));
+        when(quizRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(quiz(1L, 99L, QuizStatus.DRAFT)));
 
         assertThatThrownBy(() -> questionService.addQuestion(5L, 1L, request()))
                 .isInstanceOf(UnauthorizedAccessException.class);
@@ -163,7 +163,7 @@ class QuestionServiceTest {
     @Test
     @DisplayName("adding a question stores four options with exactly one correct answer")
     void addQuestionStoresFourOptions() {
-        when(quizRepository.findById(1L)).thenReturn(Optional.of(quiz(1L, 5L, QuizStatus.DRAFT)));
+        when(quizRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(quiz(1L, 5L, QuizStatus.DRAFT)));
         when(questionRepository.nextPosition(1L)).thenReturn(2);
         when(questionRepository.insert(anyLong(), any(), anyInt(), any())).thenReturn(77L);
 
@@ -179,7 +179,7 @@ class QuestionServiceTest {
     @Test
     @DisplayName("updating a question clears then rewrites the correct flag")
     void updateQuestionRewritesOptions() {
-        when(quizRepository.findById(1L)).thenReturn(Optional.of(quiz(1L, 5L, QuizStatus.DRAFT)));
+        when(quizRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(quiz(1L, 5L, QuizStatus.DRAFT)));
         when(questionRepository.findByIdAndQuiz(10L, 1L)).thenReturn(Optional.of(question(10L, 1L, 1, List.of())));
 
         questionService.updateQuestion(5L, 1L, 10L, request());
@@ -192,7 +192,7 @@ class QuestionServiceTest {
     @Test
     @DisplayName("a question that already has student answers cannot be deleted")
     void cannotDeleteAnsweredQuestion() {
-        when(quizRepository.findById(1L)).thenReturn(Optional.of(quiz(1L, 5L, QuizStatus.DRAFT)));
+        when(quizRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(quiz(1L, 5L, QuizStatus.DRAFT)));
         when(questionRepository.findByIdAndQuiz(10L, 1L)).thenReturn(Optional.of(question(10L, 1L, 1, List.of())));
         when(attemptAnswerRepository.countReferencesToQuestion(10L)).thenReturn(3);
 
@@ -205,7 +205,7 @@ class QuestionServiceTest {
     @Test
     @DisplayName("moving a question renumbers positions inside a transaction")
     void moveQuestionReordersPositions() {
-        when(quizRepository.findById(1L)).thenReturn(Optional.of(quiz(1L, 5L, QuizStatus.DRAFT)));
+        when(quizRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(quiz(1L, 5L, QuizStatus.DRAFT)));
         when(questionRepository.orderedIds(1L)).thenReturn(List.of(10L, 11L, 12L));
 
         questionService.moveQuestion(5L, 1L, 12L, -1);

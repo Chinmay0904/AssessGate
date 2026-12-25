@@ -4,39 +4,31 @@
 <body>
 <div th:replace="~{fragments/layout :: navbar}"></div>
 
-<div class="auth-shell">
+<main class="auth-shell">
     <div class="auth-card">
-        <div class="brand">
-            <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
-            <span>AssessGate</span>
-        </div>
         <h1>Welcome back</h1>
         <p class="subtitle">Sign in to reach your examinations and results.</p>
 
         <div th:replace="~{fragments/layout :: alerts}"></div>
 
-        <div class="alert alert-success" th:if="${param.registered}">
-            <i class="bi bi-check-circle-fill"></i>
-            <span>Your account is ready. Sign in with your new credentials.</span>
-        </div>
         <div class="alert alert-success" th:if="${param.logout}">
-            <i class="bi bi-box-arrow-right"></i>
+            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#box-arrow-right"></use></svg></i>
             <span>You have signed out safely.</span>
         </div>
         <div class="alert alert-danger" th:if="${param.error}" role="alert">
-            <i class="bi bi-exclamation-triangle-fill"></i>
+            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#exclamation-triangle-fill"></use></svg></i>
             <span>Incorrect email or password. Please try again.</span>
         </div>
         <div class="alert alert-warn" th:if="${param.expired}">
-            <i class="bi bi-hourglass-split"></i>
+            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#hourglass-split"></use></svg></i>
             <span>Your session expired. Please sign in again.</span>
         </div>
 
-        <form th:action="@{/login}" method="post" data-single-submit>
+        <form th:action="@{/login}" method="post">
             <div class="field">
                 <label for="email">Email address</label>
-                <input type="email" id="email" name="email" required autocomplete="email"
-                       placeholder="you@university.edu" autofocus>
+                <input type="email" id="email" name="email" required autocomplete="username"
+                       placeholder="you@university.edu">
             </div>
             <div class="field">
                 <label for="password">Password</label>
@@ -45,58 +37,18 @@
                            placeholder="Your password">
                     <button type="button" class="password-toggle" data-password-toggle
                             aria-label="Show password" aria-pressed="false">
-                        <i class="bi bi-eye"></i>
+                        <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#eye"></use></svg></i>
                     </button>
                 </div>
             </div>
             <button type="submit" class="btn btn-primary btn-block btn-lg">
-                <i class="bi bi-box-arrow-in-right"></i> Sign in
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#box-arrow-in-right"></use></svg></i> Sign in
             </button>
         </form>
 
-        <section class="demo-panel" th:if="${demoAccounts != null and !demoAccounts.isEmpty()}"
-                 aria-label="Quick demo access">
-            <div class="demo-head">
-                <span><i class="bi bi-lightning-charge-fill"></i> Quick demo access</span>
-                <span class="small muted">Click a pill to fill the form</span>
-            </div>
-
-            <div class="demo-group">
-                <span class="demo-group-label">Teachers · <code>Teacher@123</code></span>
-                <div class="demo-pills">
-                    <button type="button" class="demo-pill demo-pill-teacher"
-                            th:each="account : ${demoAccounts}" th:if="${account.role() == 'TEACHER'}"
-                            th:attr="data-demo-email=${account.email},data-demo-password=${account.password}"
-                            th:title="${account.email} + ' · ' + ${account.role()}">
-                        <span class="demo-code" th:text="${account.branchCode()}">COMP</span>
-                        <span class="demo-label" th:if="${account.label() != account.branchCode()}"
-                              th:text="${account.label()}">Computer</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="demo-group">
-                <span class="demo-group-label">Student · <code>Student@123</code></span>
-                <div class="demo-pills">
-                    <button type="button" class="demo-pill demo-pill-student"
-                            th:each="account : ${demoAccounts}" th:if="${account.role() == 'STUDENT'}"
-                            th:attr="data-demo-email=${account.email},data-demo-password=${account.password}"
-                            th:title="${account.email} + ' · ' + ${account.role()}">
-                        <span class="demo-code" th:text="${account.branchCode()}">STU</span>
-                        <span class="demo-label" th:text="${account.label()}">Demo Student</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <p class="auth-footer">
-            New here?
-            <a th:href="@{/register}">Create student account</a>
-            <span class="dot-sep" aria-hidden="true">·</span>
-            <a th:href="@{/register/teacher}">Create a teacher account</a>
-        </p>
+        <p class="auth-footer">New student? <a th:href="@{/register}">Create student account</a></p>
     </div>
-</div>
+</main>
 
 <div th:replace="~{fragments/layout :: footer}"></div>
 <script th:src="@{/js/app.js}"></script>

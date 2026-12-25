@@ -53,6 +53,12 @@ public class StudentController {
         return "student/dashboard";
     }
 
+    @GetMapping("/results")
+    public String results(Authentication authentication, Model model) {
+        model.addAttribute("results", studentService.results(CurrentUser.id(authentication)));
+        return "student/results";
+    }
+
     @GetMapping("/exams")
     public String exams(Authentication authentication, Model model) {
         model.addAttribute("exams", studentService.availableExams(CurrentUser.id(authentication)));
@@ -115,7 +121,12 @@ public class StudentController {
             }
             return "student/profile";
         }
-        userService.updateProfile(userId, request);
+        try {
+            userService.updateProfile(userId, request);
+        } catch (BusinessException ex) {
+            bindingResult.rejectValue("email", "profile.email", ex.getMessage());
+            return profile(authentication, model);
+        }
         redirectAttributes.addFlashAttribute("message", "Profile updated.");
         return "redirect:/student/profile";
     }
@@ -136,7 +147,12 @@ public class StudentController {
             model.addAttribute("user", user);
             return "student/profile";
         }
-        userService.changePassword(userId, request);
+        try {
+            userService.changePassword(userId, request);
+        } catch (BusinessException ex) {
+            bindingResult.reject("password.change", ex.getMessage());
+            return profile(authentication, model);
+        }
         redirectAttributes.addFlashAttribute("message", "Password changed.");
         return "redirect:/student/profile";
     }

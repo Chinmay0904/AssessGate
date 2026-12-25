@@ -2,32 +2,37 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Examination in progress')}"></head>
 <body>
-<div th:replace="~{fragments/layout :: navbar}"></div>
+
 
 <div id="examConfig"
      th:attr="data-attempt=${view.attempt.id},
               data-expires=${expiresAtMillis},
               data-server-now=${serverNowMillis},
               data-total-questions=${view.questions.size()},
+              data-time-url=@{/student/attempts/{id}/time(id=${view.attempt.id})},
               data-save-url=@{/student/attempts/{id}/answers(id=${view.attempt.id})},
               data-csrf=${_csrf.token},
               data-csrf-header=${_csrf.headerName},
               data-result-url=@{/student/attempts/{id}/result(id=${view.attempt.id})}"></div>
 
-<div class="exam-shell">
+<main class="exam-shell">
     <div class="exam-bar">
+        <a th:replace="~{fragments/layout :: brand}"></a>
         <div>
             <h1 th:text="${view.quiz.title}">Examination</h1>
             <div class="meta">
                 Attempt <span th:text="${view.attempt.attemptNumber}">1</span> ·
                 <span th:text="${view.questions.size()}">0</span> questions ·
-                <span th:text="${#numbers.formatDecimal(view.totalMarks, 1, 1)}">0</span> marks
+                <span th:text="${@marks.display(view.totalMarks)}">0</span> marks
             </div>
         </div>
         <div class="row">
-            <span class="save-state" id="saveState" role="status" aria-live="polite"></span>
+            <span class="save-state" id="saveState" role="status" aria-live="polite">All answers saved</span>
+            <a id="signIn" th:href="@{/login}" hidden>Sign in</a>
+            <button class="btn btn-outline" id="reload" hidden>Reload saved answers</button>
+            <button class="btn btn-outline" id="retry" hidden>Retry save</button>
             <div class="timer" id="timer" role="timer" aria-live="off">
-                <i class="bi bi-stopwatch"></i>
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#stopwatch"></use></svg></i>
                 <span id="timerValue">--:--</span>
             </div>
         </div>
@@ -36,18 +41,17 @@
     <div class="exam-grid">
         <div>
             <div class="question-card" th:each="question, iter : ${view.questions}"
-                 th:attr="data-question-block=${question.id},data-index=${iter.index}"
+                 th:attr="data-question-block=${question.id},data-revision=${view.revisions.getOrDefault(question.id, 0)}"
                  th:hidden="${!iter.first}">
                 <div class="question-meta">
                     <span class="badge badge-live"
                           th:text="'Question ' + ${iter.count} + ' of ' + ${view.questions.size()}">Question 1</span>
-                    <span th:text="${#numbers.formatDecimal(question.points, 1, 1)} + ' marks'">2 marks</span>
+                    <span th:text="${@marks.display(question.points)} + ' marks'">2 marks</span>
                 </div>
-                <p class="question-text" th:text="${question.text}">Question text</p>
+                <h2 tabindex="-1" class="question-text" th:text="${question.text}">Question text</h2>
 
                 <div class="options" role="radiogroup" th:attr="aria-label='Answer options for question ' + ${iter.count}">
-                    <label class="option" th:each="option : ${question.options}"
-                           th:classappend="${view.savedAnswers.get(question.id) != null and view.savedAnswers.get(question.id) == option.id} ? 'selected'">
+                    <label class="option" th:each="option : ${question.options}">
                         <input type="radio"
                                th:name="'q' + ${question.id}"
                                th:value="${option.id}"
@@ -59,22 +63,22 @@
                 </div>
 
                 <div class="exam-footer">
-                    <button type="button" class="btn btn-outline" data-nav="prev">
-                        <i class="bi bi-arrow-left"></i> Previous
+                    <button type="button" class="btn btn-outline" data-nav="prev" th:disabled="${iter.first}">
+                        <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#arrow-left"></use></svg></i> Previous
                     </button>
                     <span class="small muted">
                         Question <span th:text="${iter.count}">1</span> of
                         <span th:text="${view.questions.size()}">1</span>
                     </span>
-                    <button type="button" class="btn btn-primary" data-nav="next">
-                        Next <i class="bi bi-arrow-right"></i>
+                    <button type="button" class="btn btn-primary" data-nav="next" th:disabled="${iter.last}">
+                        Next <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#arrow-right"></use></svg></i>
                     </button>
                 </div>
             </div>
 
             <section class="card" th:if="${view.questions.isEmpty()}">
                 <div class="empty-state">
-                    <div class="icon"><i class="bi bi-exclamation-triangle"></i></div>
+                    <div class="icon"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#exclamation-triangle"></use></svg></i></div>
                     <h3>This examination has no questions</h3>
                     <p>Please contact your teacher.</p>
                 </div>
@@ -88,6 +92,7 @@
                     <span class="small muted"><span id="answeredCount"
                           th:text="${view.answeredCount}">0</span>/<span th:text="${view.questions.size()}">0</span></span>
                 </div>
+                <progress aria-label="Answers saved" th:max="${view.questions.size()}" th:value="${view.answeredCount}"></progress>
                 <div class="palette-grid" id="palette">
                     <button type="button" class="palette-btn" th:each="question, iter : ${view.questions}"
                             th:attr="data-goto=${iter.index},aria-label='Go to question ' + ${iter.count}"
@@ -100,7 +105,7 @@
                 </div>
                 <div class="divider"></div>
                 <button type="button" class="btn btn-primary btn-block" id="openSubmit">
-                    <i class="bi bi-check2-circle"></i> Submit examination
+                    <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#check2-circle"></use></svg></i> Submit examination
                 </button>
                 <p class="small muted mt-2 mb-0">
                     Answers save automatically. Submission is final.
@@ -108,10 +113,10 @@
             </div>
         </aside>
     </div>
-</div>
+</main>
 
 <!-- submission confirmation -->
-<div class="modal-backdrop" id="submitModal" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
+<dialog id="submitModal" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
     <div class="modal">
         <h2 id="submitTitle">Submit this examination?</h2>
         <p>Once submitted, the examination is graded immediately and your answers can no longer be changed.</p>
@@ -127,14 +132,11 @@
             <button type="button" class="btn btn-primary" id="confirmSubmit">Submit &amp; grade</button>
         </div>
     </div>
-</div>
+</dialog>
 
 <form id="submitForm" th:action="@{/student/attempts/{id}/submit(id=${view.attempt.id})}" method="post" hidden>
-    <input type="hidden" name="_csrf" th:value="${_csrf.token}">
 </form>
-
-<div th:replace="~{fragments/layout :: footer}"></div>
-<script th:src="@{/js/app.js}"></script>
+<noscript>Enable JavaScript to save answers and submit your examination.</noscript>
 <script th:src="@{/js/exam.js}"></script>
 </body>
 </html>

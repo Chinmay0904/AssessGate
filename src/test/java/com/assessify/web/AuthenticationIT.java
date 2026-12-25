@@ -225,24 +225,29 @@ class AuthenticationIT extends IntegrationTestBase {
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Trouble signing in"))))
-                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Teacher@12345"))))
-                .andExpect(content().string(containsString("Create a teacher account")));
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Teacher@123"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("/register/teacher"))));
     }
 
     @Test
-    @DisplayName("a teacher account can be created without an existing teacher")
-    void teacherRegistrationSucceeds() throws Exception {
+    @DisplayName("only a signed-in teacher can provision another teacher")
+    void teacherProvisioningRequiresTeacher() throws Exception {
         mockMvc.perform(get("/register/teacher"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Create your teacher account")));
-
+                .andExpect(redirectedUrl("http://localhost/login"));
         mockMvc.perform(post("/register/teacher").with(csrf())
                         .param("fullName", "Nisha Verma")
                         .param("email", "Nisha.Teacher@University.edu")
                         .param("password", "Secret@123")
                         .param("confirmPassword", "Secret@123"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login?registered"));
+                .andExpect(redirectedUrl("http://localhost/login"));
+        assertThat(userRepository.findByEmail("nisha.teacher@university.edu")).isEmpty();
+
+        mockMvc.perform(post("/teacher/admin/users").with(asTeacher()).with(csrf())
+                        .param("fullName", "Nisha Verma")
+                        .param("email", "Nisha.Teacher@University.edu")
+                        .param("password", "Secret@123")
+                        .param("role", "TEACHER"))
+                .andExpect(status().is3xxRedirection());
 
         User created = userRepository.findByEmail("nisha.teacher@university.edu").orElseThrow();
         assertThat(created.role()).isEqualTo(Role.TEACHER);
@@ -257,18 +262,16 @@ class AuthenticationIT extends IntegrationTestBase {
     }
 
     @Test
-    @DisplayName("a role parameter cannot demote a teacher registration to student")
-    void teacherRegistrationRoleIsFixed() throws Exception {
-        mockMvc.perform(post("/register/teacher").with(csrf())
+    @DisplayName("students cannot create a teacher through the former signup route")
+    void studentCannotRegisterTeacher() throws Exception {
+        mockMvc.perform(post("/register/teacher").with(asStudent()).with(csrf())
                         .param("fullName", "Sneaky Teacher")
                         .param("email", "sneaky.teacher@university.edu")
                         .param("password", "Secret@123")
                         .param("confirmPassword", "Secret@123")
-                        .param("role", "STUDENT"))
-                .andExpect(status().is3xxRedirection());
-
-        assertThat(userRepository.findByEmail("sneaky.teacher@university.edu").orElseThrow().role())
-                .isEqualTo(Role.TEACHER);
+                        .param("role", "TEACHER"))
+                .andExpect(status().isNotFound());
+        assertThat(userRepository.findByEmail("sneaky.teacher@university.edu")).isEmpty();
     }
 
     @Test
@@ -279,5 +282,28 @@ class AuthenticationIT extends IntegrationTestBase {
                 .andExpect(content().string(containsString("Student performance")))
                 .andExpect(content().string(containsString("Examinations attempted")))
                 .andExpect(content().string(containsString("Not attempted")));
+    }
+
+    @Test
+    void resetPasswordRevokesTheExistingSession() throws Exception {
+        var stale = asStudent();
+        authService.resetPassword(student.id(), "ChangedPass123");
+        mockMvc.perform(get("/student/dashboard").with(stale))
+                .andExpect(redirectedUrl("/login?expired"));
+    }
+
+    @Test
+    void deletedTeacherCannotKeepUsingAdminPanel() throws Exception {
+        var stale = asTeacher();
+        userRepository.deleteById(teacher.id());
+        mockMvc.perform(get("/teacher/admin").with(stale))
+                .andExpect(redirectedUrl("/login?expired"));
+    }
+
+    @Test
+    void missingRegistrationFieldsReturnInlineErrors() throws Exception {
+        mockMvc.perform(post("/register").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Password is required")));
     }
 }

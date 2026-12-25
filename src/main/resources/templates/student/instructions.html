@@ -22,7 +22,7 @@
             <div class="meta-box"><span>Questions</span>
                 <strong th:text="${questionCount}">0</strong></div>
             <div class="meta-box"><span>Total marks</span>
-                <strong th:text="${#numbers.formatDecimal(totalMarks, 1, 1)}">0</strong></div>
+                <strong th:text="${@marks.display(totalMarks)}">0</strong></div>
             <div class="meta-box"><span>Attempts allowed</span>
                 <strong th:text="${quiz.maxAttempts}">1</strong></div>
             <div class="meta-box"><span>Attempts used</span>
@@ -55,15 +55,14 @@
         </ol>
 
         <div class="alert alert-info mb-0 mt-3">
-            <i class="bi bi-shield-check"></i>
-            <span>Your score is calculated on the server from the saved answers. Nothing you do in the browser
-                can change it.</span>
+            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#shield-check"></use></svg></i>
+            <span>Wait for “All answers saved” before leaving the page. If a save fails, retry before time runs out.</span>
         </div>
 
         <form class="mt-3" th:action="@{/student/exams/{id}/start(id=${quiz.id})}" method="post"
               data-confirm="Start the examination now? The timer will begin immediately.">
             <button type="submit" class="btn btn-primary btn-lg">
-                <i class="bi bi-play-fill"></i> Start examination
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#play-fill"></use></svg></i> Start examination
             </button>
         </form>
     </section>

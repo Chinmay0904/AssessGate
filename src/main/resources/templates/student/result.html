@@ -29,7 +29,7 @@
             </p>
             <div class="score-facts">
                 <div><span>Marks</span>
-                    <strong th:text="${#numbers.formatDecimal(result.score, 1, 1)} + ' / ' + ${#numbers.formatDecimal(result.maxScore, 1, 1)}">0 / 0</strong>
+                    <strong th:text="${@marks.display(result.score)} + ' / ' + ${@marks.display(result.maxScore)}">0 / 0</strong>
                 </div>
                 <div><span>Correct</span><strong th:text="${result.correctCount}">0</strong></div>
                 <div><span>Incorrect</span><strong th:text="${result.incorrectCount}">0</strong></div>
@@ -37,17 +37,11 @@
                 <div><span>Time taken</span><strong th:text="${result.timeTakenLabel()}">0 s</strong></div>
             </div>
             <p class="small muted mt-2 mb-0">
-                <i class="bi bi-calendar-check"></i>
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#calendar-check"></use></svg></i>
                 <span th:text="${result.submittedAt != null ? #temporals.format(result.submittedAt, 'dd MMM yyyy, HH:mm') : '—'}">—</span>
                 · Status <span th:text="${result.status.label()}">Submitted</span>
                 · Pass mark <span th:text="${#numbers.formatDecimal(result.passPercentage, 1, 1)} + '%'">40%</span>
             </p>
-        </div>
-        <div>
-            <span class="badge" th:classappend="${result.passed} ? 'badge-success' : 'badge-danger'"
-                  th:text="${result.passed} ? 'PASSED' : 'NOT PASSED'">PASSED</span>
-            <div class="small muted mt-2" th:if="${result.quizTitle != null}"
-                 th:text="${@subjectBadge.code(result.quizTitle)}">COMP</div>
         </div>
     </section>
 
@@ -75,14 +69,14 @@
                         Q<span th:text="${row.position}">1</span> —
                         <span class="muted" th:text="${#strings.abbreviate(row.questionText, 90)}">Question</span>
                     </td>
-                    <td class="numeric" th:text="${#numbers.formatDecimal(row.points, 1, 1)}">0</td>
-                    <td class="numeric" th:text="${#numbers.formatDecimal(row.awardedPoints, 1, 1)}">0</td>
+                    <td class="numeric" th:text="${@marks.display(row.points)}">0</td>
+                    <td class="numeric" th:text="${@marks.display(row.awardedPoints)}">0</td>
                     <td>
                         <span class="badge badge-success" th:if="${row.correct}">
-                            <i class="bi bi-check2"></i> Correct
+                            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#check2"></use></svg></i> Correct
                         </span>
                         <span class="badge badge-danger" th:if="${row.answered and !row.correct}">
-                            <i class="bi bi-x"></i> Incorrect
+                            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#x"></use></svg></i> Incorrect
                         </span>
                         <span class="badge badge-draft" th:if="${!row.answered}">Unanswered</span>
                     </td>
@@ -95,7 +89,7 @@
     <div class="row" style="justify-content:space-between">
         <a class="btn btn-outline" th:href="@{/student/exams}">Back to examinations</a>
         <a class="btn btn-primary" th:href="@{/student/attempts/{id}/review(id=${result.attemptId})}">
-            <i class="bi bi-eye"></i> Review answers &amp; correct answers
+            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#eye"></use></svg></i> Review answers &amp; correct answers
         </a>
     </div>
 </main>

@@ -60,6 +60,14 @@ public class ExamController {
         return "student/exam";
     }
 
+    @GetMapping("/student/attempts/{attemptId}/time")
+    @ResponseBody
+    public Map<String, Long> remaining(@PathVariable long attemptId, Authentication authentication) {
+        ExamAttempt attempt = attemptService.requireOwned(attemptId, CurrentUser.id(authentication));
+        long millis = attempt.expiresAt().toInstant().toEpochMilli() - System.currentTimeMillis();
+        return Map.of("remainingMillis", attempt.status().isFinalized() ? 0L : Math.max(0L, millis));
+    }
+
     @PostMapping(value = "/student/attempts/{attemptId}/answers",
             consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -69,7 +77,7 @@ public class ExamController {
                                              Authentication authentication) {
         try {
             AnswerSaveResponse response = attemptService.saveAnswer(
-                    attemptId, CurrentUser.id(authentication), request.questionId(), request.optionId());
+                    attemptId, CurrentUser.id(authentication), request.questionId(), request.optionId(), request.revision());
             if ("EXPIRED".equals(response.status())) {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                         "status", "EXPIRED",

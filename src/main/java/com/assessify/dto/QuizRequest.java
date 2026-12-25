@@ -33,7 +33,7 @@ public class QuizRequest {
     }
 
     public void setTitle(String title) {
-        this.title = title;
+        this.title = title == null ? null : title.strip();
     }
 
     public String getDescription() {

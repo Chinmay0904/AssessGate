@@ -4,20 +4,14 @@
 <body>
 <div th:replace="~{fragments/layout :: navbar}"></div>
 
-<div class="auth-shell">
+<main class="auth-shell">
     <div class="auth-card">
-        <span class="auth-role-pill"
-              th:classappend="${teacher} ? ' is-indigo' : ' is-emerald'"
-              th:text="${teacher} ? 'FACULTY REGISTRATION' : 'STUDENT REGISTRATION'">STUDENT REGISTRATION</span>
-        <h1 th:text="${teacher} ? 'Create your teacher account' : 'Create your student account'">Create your student account</h1>
-        <p class="subtitle"
-           th:text="${teacher} ? 'A teacher account can build examinations, publish them and read every result.' : 'A student account can attempt published examinations and review its own results.'">
-            A student account can attempt published examinations and review its own results.</p>
-
-        <form th:action="${teacher} ? @{/register/teacher} : @{/register}" th:object="${registration}"
-              method="post" novalidate data-single-submit>
+        <h1>Create a student account</h1>
+        <p class="subtitle">Use your email to take examinations and review results.</p>
+        <form th:action="@{/register}" th:object="${registration}"
+              method="post" novalidate>
             <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}" role="alert">
-                <i class="bi bi-exclamation-triangle-fill"></i>
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#exclamation-triangle-fill"></use></svg></i>
                 <div>
                     <strong>We couldn't create your account.</strong>
                     <ul>
@@ -44,7 +38,7 @@
                 <input type="password" id="password" th:field="*{password}" autocomplete="new-password"
                        th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
                        placeholder="At least 8 characters" required>
-                <span class="help">Use at least 8 characters, including one letter and one number.</span>
+                <span class="help">Use 8 to 72 characters, including one letter and one number.</span>
                 <span class="form-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</span>
             </div>
             <div class="field">
@@ -55,18 +49,14 @@
                 <span class="form-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Error</span>
             </div>
             <button type="submit" class="btn btn-primary btn-block btn-lg">
-                <i class="bi bi-person-plus"></i>
-                <span th:text="${teacher} ? 'Create teacher account' : 'Create student account'">Create account</span>
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#person-plus"></use></svg></i>
+                Create student account
             </button>
         </form>
 
         <p class="auth-footer">Already registered? <a th:href="@{/login}">Sign in</a></p>
-        <p class="auth-footer small mb-0">
-            <a th:if="${teacher}" th:href="@{/register}">Register as a student instead</a>
-            <a th:unless="${teacher}" th:href="@{/register/teacher}">Register as a teacher instead</a>
-        </p>
     </div>
-</div>
+</main>
 
 <div th:replace="~{fragments/layout :: footer}"></div>
 <script th:src="@{/js/app.js}"></script>

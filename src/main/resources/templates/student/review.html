@@ -16,7 +16,7 @@
             </p>
         </div>
         <a class="btn btn-outline" th:href="@{/student/attempts/{id}/result(id=${result.attemptId})}">
-            <i class="bi bi-arrow-left"></i> Back to result
+            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#arrow-left"></use></svg></i> Back to result
         </a>
     </div>
 
@@ -26,8 +26,8 @@
             <div class="review-head">
                 <span class="badge badge-live" th:text="'Question ' + ${row.position}">Question 1</span>
                 <span class="small muted">
-                    <span th:text="${#numbers.formatDecimal(row.awardedPoints, 1, 1)}">0</span> /
-                    <span th:text="${#numbers.formatDecimal(row.points, 1, 1)}">0</span> marks
+                    <span th:text="${@marks.display(row.awardedPoints)}">0</span> /
+                    <span th:text="${@marks.display(row.points)}">0</span> marks
                 </span>
             </div>
             <p class="review-q" th:text="${row.questionText}">Question</p>
@@ -44,10 +44,10 @@
 
             <div class="mt-2">
                 <span class="badge badge-success" th:if="${row.correct}">
-                    <i class="bi bi-check2"></i> Full marks
+                    <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#check2"></use></svg></i> Full marks
                 </span>
                 <span class="badge badge-danger" th:if="${row.answered and !row.correct}">
-                    <i class="bi bi-x"></i> No marks awarded
+                    <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#x"></use></svg></i> No marks awarded
                 </span>
                 <span class="badge badge-draft" th:if="${!row.answered}">Not answered — no marks</span>
             </div>

@@ -7,7 +7,7 @@
 <main class="container container-narrow">
     <div class="card" style="text-align:center;padding:44px 28px">
         <div class="empty-state" style="padding:0">
-            <div class="icon"><i class="bi bi-exclamation-octagon"></i></div>
+            <div class="icon"><i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#exclamation-octagon"></use></svg></i></div>
             <p class="mono muted mb-0" style="letter-spacing:.12em">
                 <span th:text="${status} ?: 500">500</span>
             </p>
@@ -17,7 +17,7 @@
             </p>
             <div class="row" style="justify-content:center">
                 <a class="btn btn-primary" th:href="@{/dashboard}">
-                    <i class="bi bi-speedometer2"></i> Back to dashboard
+                    <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#speedometer2"></use></svg></i> Back to dashboard
                 </a>
                 <a class="btn btn-outline" th:href="@{/}">Home</a>
             </div>

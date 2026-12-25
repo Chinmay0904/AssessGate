@@ -63,7 +63,12 @@ public class AuthService {
             throw new BusinessException("An account with this email already exists.");
         }
 
-        long id = userRepository.insert(safeName, normalizedEmail, passwordEncoder.encode(rawPassword), role);
+        long id;
+        try {
+            id = userRepository.insert(safeName, normalizedEmail, passwordEncoder.encode(rawPassword), role);
+        } catch (org.springframework.dao.DuplicateKeyException duplicate) {
+            throw new BusinessException("An account with this email already exists.");
+        }
         return userRepository.findById(id)
                 .orElseThrow(() -> ResourceNotFoundException.of("Account", id));
     }

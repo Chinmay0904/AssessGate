@@ -60,6 +60,16 @@ public class QuizService {
         return quiz;
     }
 
+    // All draft changes and publication must serialize on the same row.
+    private Quiz lockOwned(long quizId, long teacherId) {
+        Quiz quiz = quizRepository.findByIdForUpdate(quizId)
+                .orElseThrow(() -> ResourceNotFoundException.of("Examination", quizId));
+        if (quiz.teacherId() != teacherId) {
+            throw UnauthorizedAccessException.notOwner("examination");
+        }
+        return quiz;
+    }
+
     @Transactional
     public long create(long teacherId, QuizRequest request) {
         return quizRepository.insert(teacherId,
@@ -71,7 +81,7 @@ public class QuizService {
 
     @Transactional
     public void update(long teacherId, long quizId, QuizRequest request) {
-        Quiz quiz = requireOwned(quizId, teacherId);
+        Quiz quiz = lockOwned(quizId, teacherId);
         if (!quiz.status().isEditable()) {
             throw new BusinessException("Only draft examinations can be edited.");
         }
@@ -87,10 +97,7 @@ public class QuizService {
      */
     @Transactional
     public void publish(long teacherId, long quizId) {
-        quizRepository.findByIdForUpdate(quizId)
-                .orElseThrow(() -> ResourceNotFoundException.of("Examination", quizId));
-
-        Quiz quiz = requireOwned(quizId, teacherId);
+        Quiz quiz = lockOwned(quizId, teacherId);
         if (quiz.status() != QuizStatus.DRAFT) {
             throw new BusinessException("Only draft examinations can be published.");
         }
@@ -104,7 +111,7 @@ public class QuizService {
 
     @Transactional
     public void archive(long teacherId, long quizId) {
-        Quiz quiz = requireOwned(quizId, teacherId);
+        Quiz quiz = lockOwned(quizId, teacherId);
         if (quiz.status() == QuizStatus.ARCHIVED) {
             throw new BusinessException("This examination is already archived.");
         }
@@ -119,7 +126,7 @@ public class QuizService {
      */
     @Transactional
     public void deleteDraft(long teacherId, long quizId) {
-        Quiz quiz = requireOwned(quizId, teacherId);
+        Quiz quiz = lockOwned(quizId, teacherId);
         if (quiz.status() != QuizStatus.DRAFT) {
             throw new BusinessException("Only draft examinations can be deleted. Archive it instead.");
         }

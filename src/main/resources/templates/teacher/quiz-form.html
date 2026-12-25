@@ -17,12 +17,12 @@
     </div>
 
     <div class="alert alert-info" th:if="${quiz != null and quiz.status.name() != 'DRAFT'}">
-        <i class="bi bi-info-circle"></i>
+        <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#info-circle"></use></svg></i>
         <span>This examination is <strong th:text="${#strings.toLowerCase(quiz.status.name())}">published</strong> and cannot be edited.</span>
     </div>
 
     <form class="card" th:action="${mode == 'create'} ? @{/teacher/quizzes} : @{/teacher/quizzes/{id}(id=${quiz.id})}"
-          th:object="${quizRequest}" method="post" data-single-submit>
+          th:object="${quizRequest}" method="post">
         <div class="field">
             <label for="title">Examination title</label>
             <input type="text" id="title" th:field="*{title}" maxlength="150" required
@@ -61,7 +61,7 @@
         <div class="row" style="justify-content:flex-end">
             <a class="btn btn-ghost" th:href="@{/teacher/quizzes}">Cancel</a>
             <button type="submit" class="btn btn-primary">
-                <i class="bi bi-check2"></i>
+                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#check2"></use></svg></i>
                 <span th:text="${mode == 'create' ? 'Create draft' : 'Save changes'}">Save</span>
             </button>
         </div>

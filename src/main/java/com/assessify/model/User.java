@@ -5,18 +5,23 @@ import com.assessify.enums.Role;
 import java.time.OffsetDateTime;
 
 /**
- * A platform account. {@code passwordHash} is a BCrypt digest and never leaves the persistence layer.
+ * Internal account record. Keep the BCrypt digest out of logs and views.
  */
 public record User(
         long id,
         String fullName,
         String email,
-        String passwordHash,
+        @com.fasterxml.jackson.annotation.JsonIgnore String passwordHash,
         Role role,
         boolean enabled,
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt
 ) {
+    @Override
+    public String toString() {
+        return "User[id=" + id + ", role=" + role + "]";
+    }
+
     public boolean isTeacher() {
         return role == Role.TEACHER;
     }
