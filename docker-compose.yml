@@ -1,14 +1,13 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: assessify-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME:-assessify_db}
       POSTGRES_USER: ${DB_USERNAME:-assessify_user}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set (see .env.example)}
     ports:
-      - "${DB_HOST_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"
     volumes:
       - assessify-pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -22,7 +21,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: assessify-app
     restart: unless-stopped
     depends_on:
       postgres:
@@ -35,6 +33,11 @@ services:
       DB_USERNAME: ${DB_USERNAME:-assessify_user}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set (see .env.example)}
       SERVER_PORT: 8080
+      PASS_PERCENTAGE: ${PASS_PERCENTAGE:-40}
+      EXPIRY_INTERVAL_MS: ${EXPIRY_INTERVAL_MS:-30000}
+      THYMELEAF_CACHE: ${THYMELEAF_CACHE:-true}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
       # 0 keeps CSS/JS fresh while someone is clicking around a local stack; raise it behind a CDN.
       STATIC_CACHE_SECONDS: ${STATIC_CACHE_SECONDS:-0}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
@@ -42,7 +45,7 @@ services:
       ASSESSIFY_BOOTSTRAP_TEACHER_PASSWORD: ${ASSESSIFY_BOOTSTRAP_TEACHER_PASSWORD:-}
       ASSESSIFY_BOOTSTRAP_TEACHER_NAME: ${ASSESSIFY_BOOTSTRAP_TEACHER_NAME:-Administrator}
     ports:
-      - "${SERVER_PORT:-8080}:8080"
+      - "${APP_BIND_ADDRESS:-127.0.0.1}:${SERVER_PORT:-8080}:8080"
 
 volumes:
   assessify-pgdata:
