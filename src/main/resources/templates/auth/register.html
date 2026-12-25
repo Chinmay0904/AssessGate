@@ -23,7 +23,7 @@
                 <label for="fullName">Full name</label>
                 <input type="text" id="fullName" th:field="*{fullName}" autocomplete="name"
                        th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
-                       placeholder="Aarav Sharma" required>
+                       placeholder="Your full name" required>
                 <span class="form-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Error</span>
             </div>
             <div class="field">

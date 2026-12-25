@@ -11,7 +11,15 @@ Manual grading takes time, especially when students get several attempts. Assess
 - **Teachers** create exams, edit and reorder questions, publish or archive exams, inspect their students’ attempts and manage accounts.
 - **Students** register, browse published exams, resume unfinished work and review their own scores and answers.
 
-[View the application screenshots](docs/screenshots/)
+The public pages use the full screen width. Sign-in and registration forms stay centered, and navigation wraps on smaller screens.
+
+![AssessGate landing page with four assessment features](docs/screenshots/landing-page.png)
+
+| Sign in | Student registration |
+|---|---|
+| ![Empty sign-in form](docs/screenshots/login-page.png) | ![Student registration form](docs/screenshots/student-registration.png) |
+
+[View all application screenshots](docs/screenshots/)
 
 ## 3. How It Works
 
@@ -73,8 +81,6 @@ Install Git and start Docker Desktop with Linux containers. Run these PowerShell
 ```powershell
 git clone https://github.com/Chinmay0904/AssessGate.git
 cd AssessGate
-# Until this branch is merged into main
-git switch improvement/assessgate-ui-quality
 if (!(Test-Path .env.dev)) {
     (Get-Content .env.example).Replace('change_this_password', [guid]::NewGuid().ToString('N')).Replace('APP_PROFILE=prod','APP_PROFILE=dev').Replace('DB_HOST_PORT=5432','DB_HOST_PORT=55440').Replace('SERVER_PORT=8080','SERVER_PORT=18081') | Set-Content .env.dev
 }
