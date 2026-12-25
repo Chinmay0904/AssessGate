@@ -115,7 +115,6 @@ small,
   line-height: 16px;
 }
 .small,
-.subtitle,
 .exam-card p,
 .card p,
 .page-head p,
@@ -126,8 +125,7 @@ small,
 .exam-pills,
 .alert,
 .pagination,
-.site-footer,
-.auth-footer {
+.site-footer {
   font-size: 14px;
   line-height: 20px;
 }
@@ -265,7 +263,6 @@ h3 + p {
 .review-item,
 .score-hero,
 .stat,
-.auth-card,
 .meta-box {
   background: var(--surface);
   padding: var(--card);
@@ -891,41 +888,6 @@ body:has(.site-footer) .topbar .container,
   color: var(--text);
   margin-right: 4px;
 }
-.auth-shell {
-  display: grid;
-  place-items: center;
-  flex: 1;
-  width: 100%;
-  padding: 24px var(--edge);
-}
-.auth-card {
-  width: min(100%, 448px);
-  padding: 32px;
-}
-.auth-card h1 {
-  font-size: 28px;
-  line-height: 36px;
-}
-.subtitle {
-  margin: 8px 0 24px;
-}
-.password-field {
-  position: relative;
-}
-.password-field input[type] {
-  padding-right: 48px;
-}
-.password-toggle {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 44px;
-  color: var(--body);
-}
-.auth-footer {
-  text-align: center;
-  margin-top: 24px;
-}
-
 /* Examinations and results */
 .exam-card {
   display: flex;
@@ -1378,9 +1340,6 @@ dialog::backdrop,
   .filter-pill,
   .radio-card {
     min-height: 44px;
-  }
-  .auth-card {
-    padding: 20px;
   }
   .score-hero {
     display: block;

@@ -1,64 +1,80 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Create account')}"></head>
-<body>
-<div th:replace="~{fragments/layout :: navbar}"></div>
+<head th:replace="~{fragments/auth :: head('Create account')}"></head>
+<body class="auth-page">
+<main class="auth-layout">
+    <aside th:replace="~{fragments/auth :: brandPanel}"></aside>
 
-<main class="auth-shell">
-    <div class="auth-card">
-        <h1>Create a student account</h1>
-        <p class="subtitle">Use your email to take examinations and review results.</p>
-        <form th:action="@{/register}" th:object="${registration}"
-              method="post" novalidate>
-            <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}" role="alert">
-                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#exclamation-triangle-fill"></use></svg></i>
-                <div>
-                    <strong>We couldn't create your account.</strong>
-                    <ul>
-                        <li th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</li>
-                    </ul>
+    <section class="auth-form-panel" aria-labelledby="authFormTitle">
+        <a th:replace="~{fragments/auth :: mobileBrand}"></a>
+
+        <div class="auth-form-content">
+            <header class="auth-form-head">
+                <h1 id="authFormTitle">Create your account</h1>
+                <p>Register as a student to access examinations.</p>
+            </header>
+
+            <form class="auth-form" th:action="@{/register}" th:object="${registration}"
+                  method="post" novalidate>
+                <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}" role="alert">
+                    <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#exclamation-triangle-fill"></use></svg></i>
+                    <div>
+                        <strong>We couldn't create your account.</strong>
+                        <ul>
+                            <li th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</li>
+                        </ul>
+                    </div>
                 </div>
-            </div>
-            <div class="field">
-                <label for="fullName">Full name</label>
-                <input type="text" id="fullName" th:field="*{fullName}" autocomplete="name"
-                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
-                       placeholder="Your full name" required>
-                <span class="form-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Error</span>
-            </div>
-            <div class="field">
-                <label for="email">Email address</label>
-                <input type="email" id="email" th:field="*{email}" autocomplete="email"
-                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
-                       placeholder="you@university.edu" required>
-                <span class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</span>
-            </div>
-            <div class="field">
-                <label for="password">Password</label>
-                <input type="password" id="password" th:field="*{password}" autocomplete="new-password"
-                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
-                       placeholder="At least 8 characters" required>
-                <span class="help">Use 8 to 72 characters, including one letter and one number.</span>
-                <span class="form-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</span>
-            </div>
-            <div class="field">
-                <label for="confirmPassword">Confirm password</label>
-                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password"
-                       th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'"
-                       placeholder="Repeat your password" required>
-                <span class="form-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Error</span>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block btn-lg">
-                <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#person-plus"></use></svg></i>
-                Create student account
-            </button>
-        </form>
+                <div class="field">
+                    <label for="fullName">Full name</label>
+                    <input type="text" id="fullName" th:field="*{fullName}" autocomplete="name"
+                           th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
+                           placeholder="Your full name" required>
+                    <span class="form-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Error</span>
+                </div>
+                <div class="field">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" th:field="*{email}" autocomplete="email"
+                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                           placeholder="you@university.edu" required>
+                    <span class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</span>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="password-field">
+                        <input type="password" id="password" th:field="*{password}" autocomplete="new-password"
+                               th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                               placeholder="At least 8 characters" required>
+                        <button type="button" class="password-toggle" data-password-toggle
+                                aria-label="Show password" aria-pressed="false">
+                            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#eye"></use></svg></i>
+                        </button>
+                    </div>
+                    <span class="help">8–72 characters, including a letter and a number.</span>
+                    <span class="form-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</span>
+                </div>
+                <div class="field">
+                    <label for="confirmPassword">Confirm password</label>
+                    <div class="password-field">
+                        <input type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password"
+                               th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'"
+                               placeholder="Repeat your password" required>
+                        <button type="button" class="password-toggle" data-password-toggle
+                                aria-label="Show confirm password" aria-pressed="false">
+                            <i class="bi" aria-hidden="true"><svg><use href="/img/icons.svg#eye"></use></svg></i>
+                        </button>
+                    </div>
+                    <span class="form-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Error</span>
+                </div>
+                <button type="submit" class="auth-submit">
+                    <span class="auth-submit-label">Create account</span>
+                </button>
+            </form>
 
-        <p class="auth-footer">Already registered? <a th:href="@{/login}">Sign in</a></p>
-    </div>
+            <p class="auth-switch">Already have an account? <a th:href="@{/login}">Sign in</a></p>
+        </div>
+    </section>
 </main>
-
-<div th:replace="~{fragments/layout :: footer}"></div>
 <script th:src="@{/js/app.js}"></script>
 </body>
 </html>

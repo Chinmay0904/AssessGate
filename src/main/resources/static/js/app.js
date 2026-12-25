@@ -65,9 +65,10 @@
         return;
       }
       var show = input.type === "password";
+      var fieldLabel = button.closest(".field")?.querySelector("label")?.textContent.trim().toLowerCase() || "password";
       input.type = show ? "text" : "password";
       button.setAttribute("aria-pressed", String(show));
-      button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      button.setAttribute("aria-label", (show ? "Hide " : "Show ") + fieldLabel);
       var icon = button.querySelector("i");
       if (icon) {
         icon.querySelector("use").setAttribute("href", "/img/icons.svg#" + (show ? "eye-slash" : "eye"));
